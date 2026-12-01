@@ -103,6 +103,10 @@
     <select id="hsvariant"><option>door</option><option>stairs</option><option>ground</option><option>room</option></select>
     <div class="row"><button id="hsadd">Add hotspot</button></div>
     <div class="dim" style="margin-top:4px">Move: press Move, then click the new spot.</div>
+    <h3>Publish</h3>
+    <div class="dim">Publishes saved state only. Writes published/v2/ for this tour.</div>
+    <div class="row"><button id="pubbtn">Publish tour</button><button class="sec" id="unpubbtn">Unpublish</button></div>
+    <div id="pubstatus" class="dim" style="margin-top:6px"></div>
     <h3>Validate</h3>
     <label>Start scene (reachability)</label>
     <input id="start" style="width:100%" placeholder="blank = first in tour">
@@ -113,6 +117,7 @@
 <script type="module">
   import { Viewer } from '@photo-sphere-viewer/core';
   import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+  import { buildSnapshot, publishPaths } from './publish-snapshot.js';
 
   const $ = id => document.getElementById(id);
   const srcUrl = u => $('source').value === 'github'
@@ -369,6 +374,60 @@
     }
     renderList(); status(`saved ${done} file(s) to GitHub (your local folder is unchanged)`);
   }
+
+  // ---------- publish (live site, via publish-snapshot.js) ----------
+  const repoOf = () => `${$('owner').value.trim()}/${$('repo').value.trim()}`;
+  const apiOf = p => `https://api.github.com/repos/${repoOf()}/contents/${p}`;
+  const ghH = () => ({ Authorization: 'token ' + TOKEN, Accept: 'application/vnd.github+json' });
+  const readSaved = p => fetch(`https://raw.githubusercontent.com/${repoOf()}/main/${p}?cb=${Date.now()}`, { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); });
+  const pubMsg = (m, bad) => { $('pubstatus').textContent = m; $('pubstatus').style.color = bad ? 'var(--bad)' : 'var(--dim)'; };
+
+  async function shaOf(path) {
+    const r = await fetch(apiOf(path), { headers: ghH() });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`read ${path}: ${r.status}`);
+    return (await r.json()).sha;
+  }
+
+  async function publishTour() {
+    if (!tour) return pubMsg('load a tour first', true);
+    if (!TOKEN) return pubMsg('paste a token first', true);
+    if (dirty.size || dirtyScenes.size) return pubMsg('save your changes first; publish reads saved state', true);
+    pubMsg('checking saved state…');
+    try {
+      const r = await buildSnapshot(tour, readSaved);
+      if (!r.ok) return pubMsg(`blocked by ${r.errors.length} error(s): ` + r.errors.map(e => e.msg).join(' | '), true);
+      const content = b64(JSON.stringify(r.snapshot, null, 2));
+      for (const path of r.paths) {
+        const sha = await shaOf(path);
+        const body = { message: `Publish ${tour}`, content, branch: 'main' };
+        if (sha) body.sha = sha;
+        const p = await fetch(apiOf(path), { method: 'PUT', headers: { ...ghH(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!p.ok) throw new Error((await p.json()).message || p.status);
+      }
+      pubMsg(`published: ${r.paths.join(', ')}` + (r.warnings.length ? ` (${r.warnings.length} warning(s))` : ''));
+    } catch (e) { pubMsg('publish failed: ' + e.message, true); }
+  }
+
+  async function unpublishTour() {
+    if (!tour) return pubMsg('load a tour first', true);
+    if (!TOKEN) return pubMsg('paste a token first', true);
+    if (!confirm(`Unpublish "${tour}"? Its live URL stops working immediately.`)) return;
+    try {
+      for (const path of publishPaths(tour)) {
+        const sha = await shaOf(path);
+        if (!sha) continue;
+        const d = await fetch(apiOf(path), { method: 'DELETE', headers: { ...ghH(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Unpublish ${tour}`, sha, branch: 'main' }) });
+        if (!d.ok) throw new Error((await d.json()).message || d.status);
+      }
+      pubMsg(`unpublished: ${publishPaths(tour).join(', ')}`);
+    } catch (e) { pubMsg('unpublish failed: ' + e.message, true); }
+  }
+
+  $('pubbtn').onclick = publishTour;
+  $('unpubbtn').onclick = unpublishTour;
 
   // ---------- wiring ----------
   $('load').onclick = () => $('tour').value.trim() && loadTour($('tour').value.trim()).then(validate);

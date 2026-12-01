@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tour</title>
+<!--
+  PUBLIC VIEWER — Photo Sphere Viewer 5.7.1.
+  Reads one self-contained snapshot per tour: published/<id>.json
+  (format pictureality-snapshot/1, written by admin2's publish step).
+  Usage: public-viewer.html?tour=gibson-house  (or ?tour=my-tour, the alias)
+
+  Ported from viewer-multi (Panolens): relevel after drag, idle drift,
+  bearing-based compass and arrival, ImageKit tier selection, UI toggle.
+  Dropped: Panolens-only workarounds (momentum, hover-element cleanup,
+  Infospot hide), and the hotspot-direction heading tween, which assumed
+  every panorama shared one reference frame. Arrival now uses bearings.
+  Partial panoramas are not supported here yet.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.7.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.7.1/index.css">
+<style>
+  :root { --bg:#0b0d10; --panel:#14171c; --line:#262b33; --text:#e8e6df; --dim:#8b9099; --accent:#d98a3d; --bad:#c4553e; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); overflow:hidden;
+               font:14px/1.45 -apple-system,BlinkMacSystemFont,sans-serif; }
+  #viewer { position:absolute; inset:0; }
+  body.ui-hidden #topbar, body.ui-hidden #gallery { opacity:0; pointer-events:none; }
+  #topbar, #gallery { transition:opacity .25s ease; }
+  #topbar { position:absolute; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between;
+            align-items:flex-start; padding:20px 24px; pointer-events:none;
+            background:linear-gradient(to bottom, rgba(11,13,16,.85), transparent); }
+  #title { font:12px ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+  #title b { display:block; font:15px -apple-system,sans-serif; letter-spacing:.02em; text-transform:none; color:var(--text); margin-top:2px; }
+  #readout { font:12px ui-monospace,monospace; color:var(--dim); display:flex; align-items:center; gap:10px; }
+  #deg { color:var(--accent); font-size:16px; min-width:3.5em; text-align:right; }
+  #dial { width:22px; height:22px; border:1px solid var(--line); border-radius:50%; position:relative; }
+  #needle { position:absolute; top:50%; left:50%; width:2px; height:8px; background:var(--accent);
+            transform-origin:bottom center; transform:translate(-50%,-100%) rotate(0deg); }
+  #gallery { position:absolute; bottom:0; left:0; right:0; z-index:10; display:flex; gap:10px; padding:16px 20px 20px;
+             overflow-x:auto; background:linear-gradient(to top, rgba(11,13,16,.9), transparent); }
+  .thumb { flex-shrink:0; width:96px; height:64px; border-radius:3px; border:1px solid var(--line);
+           background:var(--panel) center/cover no-repeat; cursor:pointer; position:relative; opacity:.6; }
+  .thumb:hover { opacity:.9; } .thumb.active { opacity:1; border-color:var(--accent); }
+  .thumb span { position:absolute; left:0; right:0; bottom:0; font:9px ui-monospace,monospace; padding:3px 5px;
+                background:rgba(11,13,16,.75); color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #uitoggle { position:absolute; bottom:18px; right:20px; z-index:30; font:11px ui-monospace,monospace;
+              background:rgba(20,23,28,.75); border:1px solid var(--line); color:var(--dim); padding:7px 12px;
+              border-radius:20px; cursor:pointer; }
+  #loading { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+             background:var(--bg); font:12px ui-monospace,monospace; color:var(--dim); transition:opacity .3s; }
+  #loading.hidden { opacity:0; pointer-events:none; }
+  #error { display:none; position:absolute; top:90px; left:24px; right:24px; max-width:480px; z-index:15;
+           background:var(--panel); border:1px solid #7a3d2e; border-left:3px solid var(--bad); padding:12px 16px;
+           font:12px/1.6 ui-monospace,monospace; color:var(--dim); }
+  #error.show { display:block; } #error b { color:var(--text); }
+  .hs { width:36px; height:36px; border-radius:50%; background:rgba(232,179,111,.92); border:3px solid #000;
+        box-shadow:0 0 0 2px #fff; cursor:pointer; }
+  .hs svg { width:100%; height:100%; padding:6px; box-sizing:border-box; fill:none; stroke:#1a1206;
+            stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.7.1/index.module.js",
+  "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.7.1/index.module.js"
+} }
+</script>
+</head>
+<body>
+<div id="viewer"></div>
+
+<div id="topbar">
+  <div id="title">Tour<b id="title-name">—</b></div>
+  <div id="readout"><div id="dial"><div id="needle"></div></div><span id="deg">—</span></div>
+</div>
+
+<div id="error"></div>
+<div id="gallery"></div>
+<button id="uitoggle" title="Hide/show interface (H)">UI</button>
+<div id="loading"><span>LOADING…</span></div>
+
+<script type="module">
+  import { Viewer } from '@photo-sphere-viewer/core';
+  import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+
+  const $ = id => document.getElementById(id);
+  const toDeg = r => r * 180 / Math.PI;
+  const wrap180 = d => ((d + 180) % 360 + 360) % 360 - 180;
+  const norm = d => ((d % 360) + 360) % 360;
+
+  // ---- which tour ----------------------------------------------------------
+  const tourId = new URLSearchParams(location.search).get('tour');
+  const PUBLISH_DIR = 'published/v2';   // must match publish-snapshot.js
+
+  // Same ImageKit tiers as viewer-multi. Empty list = use the repo image.
+  // Override with ?res=8k | 4k | 2k for testing.
+  const IMAGEKIT_BASE = 'https://ik.imagekit.io/jydzbhzdv';
+
+  // ---- icons (same set as admin2) -------------------------------------------
+  const ICONS = {
+    door:   '<svg viewBox="0 0 24 24"><path d="M7 21V4h10v17M5 21h14"/><circle cx="14.5" cy="12.5" r="1.2" fill="#1a1206" stroke="none"/></svg>',
+    stairs: '<svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>',
+    info:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="1.4" fill="#1a1206" stroke="none"/><path d="M12 11v7"/></svg>',
+    ground: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="4"/><ellipse cx="12" cy="14" rx="3" ry="1.5" fill="#1a1206" stroke="none"/></svg>',
+    room:   '<svg viewBox="0 0 24 24"><path d="M9 20H4V5h16v15h-5"/><circle cx="12" cy="12" r="1.6" fill="#1a1206" stroke="none"/></svg>',
+  };
+
+  // ---- errors and loading ---------------------------------------------------
+  function showError(html) { const e = $('error'); e.innerHTML = html; e.classList.add('show'); }
+  function hideLoading() { $('loading').classList.add('hidden'); }
+  window.addEventListener('error', e => showError(`<b>Script error.</b><br>${e.message || 'unknown error'}`));
+
+  function unsupportedReason() {
+    const missing = [];
+    if (!window.fetch) missing.push('fetch');
+    if (!window.Promise) missing.push('Promise');
+    let webgl = false;
+    try { const c = document.createElement('canvas'); webgl = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
+    if (!webgl) missing.push('WebGL');
+    return missing.length ? `This browser is missing: ${missing.join(', ')}. Try a newer device or browser.` : '';
+  }
+
+  // ---- ImageKit tier selection (ported from viewer-multi) --------------------
+  const isMobileDevice = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+                               (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
+  function maxTextureSize() {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return 4096;
+      const n = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return n;
+    } catch (e) { return 4096; }
+  }
+  function tierOrder() {
+    const q = (new URLSearchParams(location.search).get('res') || '').toLowerCase();
+    if (q === '8k') return [];
+    if (q === '4k') return ['4096x2048'];
+    if (q === '2k') return ['2048x1024', '4096x2048'];
+    if (!isMobileDevice()) return [];
+    return maxTextureSize() <= 4096 ? ['2048x1024', '4096x2048'] : ['4096x2048'];
+  }
+  const slugOf = url => url.split('/').pop().replace(/\.[^.]+$/, '').replace(/-8k$/i, '');
+
+  const imageCache = {};
+  async function resolveImage(id) {
+    if (imageCache[id]) return imageCache[id];
+    const repoUrl = snap.descriptors[id].representations[0].url;
+    let url = repoUrl;
+    for (const tier of tierOrder()) {
+      const u = `${IMAGEKIT_BASE}/panos/${tier}/${slugOf(repoUrl)}.jpg`;
+      try { if ((await fetch(u, { method: 'HEAD' })).ok) { url = u; break; } } catch (e) {}
+    }
+    return (imageCache[id] = url);
+  }
+
+  // ---- snapshot state -------------------------------------------------------
+  let snap = null, order = [], navSeq = 0, current = null, viewer = null, markers = null;
+
+  const bearingOf = id => {
+    const o = snap.descriptors[id] && snap.descriptors[id].orientation;
+    return o && o.bearingOfCenter != null ? o.bearingOfCenter : null;
+  };
+  const refOf = id => { const o = snap.descriptors[id] && snap.descriptors[id].orientation; return o ? o.reference : null; };
+
+  // Same arrival rules as admin2 and scene-viewer:
+  // explicit arrival, then stairs (face away from the way back), then keep the
+  // compass bearing you were travelling. Falls back to yaw 0.
+  function arrivalFor(srcId, ob, dstId) {
+    if (ob.arrival && ob.arrival.yaw != null) return ob.arrival.yaw;
+    if (ob.variant === 'stairs') {
+      const back = (snap.scenes[dstId].objects || []).find(o =>
+        (o.actions || []).some(a => a.type === 'goto' && a.scene === srcId));
+      return back ? wrap180(back.location.yaw + 180) : 0;
+    }
+    const bs = bearingOf(srcId), bd = bearingOf(dstId);
+    if (bs != null && bd != null && refOf(srcId) === refOf(dstId) && refOf(srcId) !== 'unknown') {
+      return wrap180(bs + ob.location.yaw - bd);
+    }
+    return 0;
+  }
+
+  // ---- navigation -----------------------------------------------------------
+  async function go(id, yaw = 0) {
+    const seq = ++navSeq;
+    stopMotion();
+    current = id;
+    $('title-name').textContent = snap.scenes[id].title;
+    const url = await resolveImage(id);
+    if (seq !== navSeq) return;
+    try {
+      await viewer.setPanorama(url, { position: { yaw: `${yaw}deg`, pitch: '0deg' } });
+    } catch (e) {
+      showError(`<b>"${snap.scenes[id].title}" didn't load.</b><br>${e.message || ''}`);
+      return;
+    }
+    if (seq !== navSeq) return;
+    setMarkers(id);
+    buildGallery();
+    hideLoading();
+  }
+
+  function setMarkers(id) {
+    const list = (snap.scenes[id].objects || []).map((ob, i) => ({
+      id: 'o' + i,
+      position: { yaw: `${ob.location.yaw}deg`, pitch: `${ob.location.pitch}deg` },
+      html: `<div class="hs">${ICONS[ob.variant] || ICONS.door}</div>`,
+      size: { width: 36, height: 36 },
+      tooltip: ob.label,
+      data: ob,
+    }));
+    markers.setMarkers(list);
+  }
+
+  function buildGallery() {
+    const rail = $('gallery');
+    rail.innerHTML = '';
+    for (const id of order) {
+      const el = document.createElement('div');
+      el.className = 'thumb' + (id === current ? ' active' : '');
+      el.style.backgroundImage = `url('${snap.descriptors[id].representations[0].url}')`;
+      el.title = snap.scenes[id].title;
+      el.onclick = () => go(id, 0);
+      const label = document.createElement('span');
+      label.textContent = snap.scenes[id].title;
+      el.appendChild(label);
+      rail.appendChild(el);
+    }
+  }
+
+  // ---- compass: bearing = bearingOfCenter + yaw ------------------------------
+  // Shows compass north, not the panorama's own zero. Shows a dash
+  // when the scene has no bearing.
+  function readoutLoop() {
+    if (viewer && current) {
+      const p = viewer.getPosition();
+      const yaw = wrap180(toDeg(p.yaw));
+      const bc = bearingOf(current);
+      $('deg').textContent = bc == null ? '—' : String(Math.round(norm(bc + yaw))).padStart(3, '0') + '°';
+      $('needle').style.transform = `translate(-50%,-100%) rotate(${bc == null ? 0 : norm(bc + yaw)}deg)`;
+    }
+    requestAnimationFrame(readoutLoop);
+  }
+
+  // ---- relevel after a drag, then gentle idle drift ---------------------------
+  // Same timing as viewer-multi: relevel 200ms after release over 700ms,
+  // drift starts 150ms after that, at 2°/s in the last drag's direction.
+  // Plain clicks (hotspot taps) never trigger this.
+  const RELEVEL_DELAY = 200, RELEVEL_MS = 700, DRIFT_DELAY = RELEVEL_DELAY + RELEVEL_MS + 150, DRIFT_DEG_S = 2;
+  let dragStart = null, dragged = false, dragStartYaw = 0;
+  let relevelTimer = null, driftTimer = null, rafId = null, driftDir = 0;
+
+  function stopMotion() {
+    clearTimeout(relevelTimer); clearTimeout(driftTimer);
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null; driftDir = 0;
+  }
+
+  function relevel(seq) {
+    if (seq !== navSeq) return;
+    const p0 = toDeg(viewer.getPosition().pitch);
+    const t0 = performance.now();
+    const step = now => {
+      if (seq !== navSeq) return;
+      const t = Math.min(1, (now - t0) / RELEVEL_MS);
+      const e = 1 - (1 - t) * (1 - t);               // ease-out, like Quadratic.Out
+      const yaw = toDeg(viewer.getPosition().yaw);
+      viewer.rotate({ yaw: `${yaw}deg`, pitch: `${p0 * (1 - e)}deg` });
+      if (t < 1) rafId = requestAnimationFrame(step);
+      else rafId = null;
+    };
+    rafId = requestAnimationFrame(step);
+  }
+
+  function startDrift(seq) {
+    if (seq !== navSeq || driftDir === 0) return;
+    let last = performance.now();
+    const step = now => {
+      if (seq !== navSeq || driftDir === 0) return;
+      const dt = (now - last) / 1000; last = now;
+      const p = viewer.getPosition();
+      viewer.rotate({ yaw: `${toDeg(p.yaw) + driftDir * DRIFT_DEG_S * dt}deg`, pitch: `${toDeg(p.pitch)}deg` });
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  }
+
+  function setupGestures() {
+    const container = $('viewer');
+    container.addEventListener('pointerdown', e => {
+      stopMotion();
+      dragStart = { x: e.clientX, y: e.clientY };
+      dragged = false;
+      dragStartYaw = toDeg(viewer.getPosition().yaw);
+    });
+    // Bound to window: a drag can end over the UI chrome.
+    window.addEventListener('pointermove', e => {
+      if (dragStart && Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 8) dragged = true;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragStart) return;
+      const wasDrag = dragged;
+      const delta = wrap180(toDeg(viewer.getPosition().yaw) - dragStartYaw);
+      dragStart = null;
+      if (!wasDrag) return;
+      const seq = navSeq;
+      driftDir = Math.abs(delta) < 1 ? 0 : Math.sign(delta);
+      relevelTimer = setTimeout(() => relevel(seq), RELEVEL_DELAY);
+      driftTimer = setTimeout(() => startDrift(seq), DRIFT_DELAY);
+    });
+  }
+
+  // ---- UI toggle --------------------------------------------------------------
+  function toggleUI() { document.body.classList.toggle('ui-hidden'); }
+  $('uitoggle').onclick = toggleUI;
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'h' || e.key === 'H') && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) toggleUI();
+  });
+
+  // ---- boot -------------------------------------------------------------------
+  async function boot() {
+    const unsupported = unsupportedReason();
+    if (unsupported) return showError(`<b>This device can't show this tour.</b><br>${unsupported}`);
+    if (!tourId) return showError('<b>No tour specified.</b><br>Use <code>?tour=&lt;id&gt;</code>, e.g. <code>?tour=gibson-house</code>.');
+
+    try {
+      const r = await fetch(`${PUBLISH_DIR}/${encodeURIComponent(tourId)}.json`, { cache: 'no-store' });
+      if (r.status === 404) return showError('<b>This tour isn\'t published.</b><br>The link may be wrong, or the tour was unpublished.');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      snap = await r.json();
+    } catch (e) {
+      return showError(`<b>Couldn't load this tour.</b><br>${e.message}`);
+    }
+    if (!String(snap.format || '').startsWith('pictureality-snapshot/')) {
+      return showError('<b>This file isn\'t a tour snapshot.</b><br>Republish the tour from the admin.');
+    }
+    order = snap.tour.scenes || [];
+    if (!order.length) return showError('<b>This tour has no scenes.</b>');
+    for (const id of order) {
+      const d = snap.descriptors[id];
+      if (!d || d.coverage !== 'full') {
+        return showError(`<b>"${snap.scenes[id] ? snap.scenes[id].title : id}" is a partial panorama.</b><br>This viewer doesn't support partial panoramas yet.`);
+      }
+    }
+
+    const first = order[0];
+    markers = null;
+    viewer = new Viewer({
+      container: $('viewer'),
+      panorama: await resolveImage(first),
+      defaultYaw: '0deg',
+      defaultPitch: '0deg',
+      defaultZoomLvl: 30,
+      navbar: ['zoom', 'fullscreen'],
+      moveInertia: false,           // no fling after release; relevel handles it
+      plugins: [[MarkersPlugin, {}]],
+    });
+    markers = viewer.getPlugin(MarkersPlugin);
+    markers.addEventListener('select-marker', ({ marker }) => {
+      const ob = marker.data;
+      const g = (ob.actions || []).find(a => a.type === 'goto');
+      if (g && snap.scenes[g.scene]) go(g.scene, arrivalFor(current, ob, g.scene));
+    });
+
+    setupGestures();
+    readoutLoop();
+    $('title-name').textContent = snap.scenes[first].title;
+    current = first;
+    setMarkers(first);
+    buildGallery();
+    hideLoading();
+  }
+
+  boot();
+</script>
+</body>
+</html>
