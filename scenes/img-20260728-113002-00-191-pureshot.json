@@ -106,13 +106,13 @@
       ]
     },
     {
-      "id": "to-img-20260728-112900-00-190-pureshot",
+      "id": "to-img-20260728-112900-00-190-pureshot-2",
       "label": "Basement",
       "type": "portal",
       "variant": "stairs",
       "location": {
-        "yaw": 20.7,
-        "pitch": -15
+        "yaw": 22.8,
+        "pitch": -23.7
       },
       "actions": [
         {
