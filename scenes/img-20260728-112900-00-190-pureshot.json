@@ -42,13 +42,13 @@
       ]
     },
     {
-      "id": "to-img-20260728-113002-00-191-pureshot",
+      "id": "to-img-20260728-113002-00-191-pureshot-2",
       "label": "Stair Bottom",
       "type": "portal",
-      "variant": "door",
+      "variant": "stairs",
       "location": {
-        "yaw": 139.3,
-        "pitch": -0.2
+        "yaw": 142,
+        "pitch": 15.8
       },
       "actions": [
         {
