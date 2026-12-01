@@ -9,7 +9,7 @@
     }
   ],
   "orientation": {
-    "bearingOfCenter": 188.0,
+    "bearingOfCenter": 181.3,
     "reference": "true",
     "source": "manual-landmark",
     "confidence": "measured"
@@ -19,6 +19,6 @@
   ],
   "headingReference": "true-north",
   "panoData": {
-    "poseHeading": 188.0
+    "poseHeading": 188
   }
 }
