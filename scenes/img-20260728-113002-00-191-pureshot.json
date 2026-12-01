@@ -88,6 +88,38 @@
           "scene": "img-20260728-102738-00-183-pureshot"
         }
       ]
+    },
+    {
+      "id": "to-img-20260728-112900-00-190-pureshot",
+      "label": "Basement",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 20.2,
+        "pitch": -11.7
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20260728-112900-00-190-pureshot"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20260728-113413-00-195-pureshot",
+      "label": "Back Door",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 22,
+        "pitch": -1.7
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20260728-113413-00-195-pureshot"
+        }
+      ]
     }
   ]
 }
