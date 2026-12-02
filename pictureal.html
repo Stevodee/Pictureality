@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2320">
+<title>Pictureal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.7.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.7.1/index.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.7.1/index.module.js",
+  "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.7.1/index.module.js"
+} }
+</script>
+<style>
+  :root {
+    --bg: #1b2320;
+    --ink: #ece8dc;
+    --ink-dim: #a7ada6;
+    --chrome: rgba(27, 35, 32, .86);
+    --line: rgba(236, 232, 220, .16);
+    --brass: #c9a05a;
+    --brass-ink: #1b1608;
+    --bad: #d9785f;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  #phone { position: fixed; inset: 0; }
+
+  /* viewer fills the phone */
+  #viewer { position: absolute; inset: 0; }
+  #empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px;
+    text-align: center; color: var(--ink-dim); }
+  #empty button { margin-top: 12px; }
+
+  /* gesture strips: always live, never visible */
+  .strip { position: absolute; left: 0; right: 0; z-index: 10; touch-action: none; }
+  .strip-top { top: 0; height: calc(44px + var(--safe-top)); }
+  .strip-bottom { bottom: 0; height: calc(56px + var(--safe-bottom)); }
+
+  /* visible chrome, hidden as one group */
+  .chrome { transition: opacity .2s ease; }
+  #phone.ui-hidden .chrome { opacity: 0; pointer-events: none; }
+
+  .pull { position: absolute; top: calc(10px + var(--safe-top)); left: 50%; margin-left: -28px;
+    width: 56px; height: 5px; border-radius: 3px; background: #fff; z-index: 11;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.4); }
+
+  #topbar { position: absolute; top: calc(26px + var(--safe-top)); left: 12px; right: 12px;
+    height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px;
+    background: var(--chrome); border: 1px solid var(--line); border-radius: 12px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 12; }
+  #brand { font-weight: 600; letter-spacing: .01em; }
+  #section { color: var(--ink-dim); font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .btn { height: 36px; min-width: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .btn.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+  .btn:disabled { opacity: .4; }
+  #save { position: relative; }
+  #save .dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); }
+  #save.clean .dot { display: none; }
+
+  #hide, #show { position: absolute; right: 12px; z-index: 13; height: 30px; padding: 0 12px;
+    border-radius: 9px; background: var(--chrome); border: 1px solid var(--line); font-size: 13px; }
+  #hide { top: calc(90px + var(--safe-top)); }
+  #show { top: calc(8px + var(--safe-top)); display: none; }
+  #phone.ui-hidden #show { display: block; }
+
+  #bottombar { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom));
+    height: 50px; display: flex; gap: 8px; z-index: 12; }
+  #bottombar .btn { height: 50px; }
+  #bottombar .prev, #bottombar .next { flex: 0 0 76px; }
+  #panos-handle { flex: 1; }
+
+  /* section panel, under the top bar */
+  #panel { position: absolute; left: 12px; right: 12px; top: calc(86px + var(--safe-top));
+    bottom: calc(80px + var(--safe-bottom)); background: var(--chrome); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px; overflow: auto; z-index: 12; display: none;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #panel.open { display: block; }
+  #panel h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+  #panel label { display: block; color: var(--ink-dim); font-size: 13px; margin: 10px 0 4px; }
+  #panel input, #panel textarea { width: 100%; background: rgba(0,0,0,.25); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 10px; }
+  #panel textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .list-item small { color: var(--ink-dim); display: block; }
+  .finding { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .finding.bad { color: var(--bad); }
+
+  /* menu sheet, drops from top */
+  #menu { position: absolute; left: 12px; right: 12px; top: calc(86px + var(--safe-top)); z-index: 20;
+    background: rgba(27,35,32,.94); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+    transform: translateY(-130%); transition: transform .25s ease; }
+  #menu.open { transform: translateY(0); }
+  #menu .group { color: var(--ink-dim); font-size: 13px; margin: 10px 0 6px; }
+  #menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #menu .item { height: 44px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    text-align: left; padding: 0 12px; }
+  #menu .item.full { grid-column: 1 / -1; }
+  #menu .item.current { border-color: var(--brass); color: var(--brass); }
+  #menu .item.current::after { content: "current"; float: right; font-size: 12px; color: var(--ink-dim); }
+
+  /* pano carousel, translucent and tinted */
+  #carousel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 14px 12px calc(14px + var(--safe-bottom));
+    background: rgba(27,35,32,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 14px 14px 0 0; transform: translateY(100%); transition: transform .25s ease; }
+  #carousel.open { transform: translateY(0); }
+  #carousel .grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); margin: 0 auto 10px; }
+  #carousel h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
+  #thumbs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .thumb { flex: 0 0 96px; scroll-snap-align: start; background: none; border: 0; padding: 0; text-align: left; }
+  .thumb .img { width: 96px; height: 64px; border-radius: 6px; border: 2px solid transparent; background: #33413b center/cover no-repeat; }
+  .thumb.current .img { border-color: #fff; }
+  .thumb span { display: block; margin-top: 4px; font-size: 12px; color: var(--ink); }
+
+  /* markers */
+  .pm { width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: var(--brass-ink);
+    border: 2px solid #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+
+  #toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40;
+    background: rgba(0,0,0,.75); padding: 9px 14px; border-radius: 9px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #toast.show { opacity: 1; }
+  #hint { position: fixed; left: 12px; right: 12px; bottom: calc(76px + var(--safe-bottom)); z-index: 15; text-align: center;
+    color: var(--ink); background: var(--chrome); border-radius: 9px; padding: 8px; font-size: 14px; display: none; }
+  #hint.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #menu, #carousel, .chrome { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="phone">
+
+  <div id="viewer"></div>
+  <div id="empty">
+    <div>
+      <div style="font-size:18px;color:var(--ink);font-weight:600">Pictureal</div>
+      <div>Open a scene to start, or add a panorama by URL.</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="openScene">Open scene.json</button>
+        <button class="btn" id="newScene">New scene</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- gesture strips -->
+  <div class="strip strip-top" id="stripTop"></div>
+  <div class="strip strip-bottom" id="stripBottom"></div>
+
+  <!-- visible chrome -->
+  <div class="pull chrome"></div>
+  <div id="topbar" class="chrome">
+    <span id="brand">Pictureal</span>
+    <span id="section">Hotspots</span>
+    <button class="btn" id="save"><span class="dot"></span>Save</button>
+  </div>
+  <button id="hide" class="chrome">Hide UI</button>
+  <button id="show">Show UI</button>
+
+  <div id="panel"></div>
+  <div id="hint"></div>
+
+  <div id="bottombar" class="chrome">
+    <button class="btn prev" id="prev">Prev</button>
+    <button class="btn" id="panos-handle">▲ Panos</button>
+    <button class="btn next" id="next">Next</button>
+  </div>
+
+  <!-- menu -->
+  <div id="menu">
+    <div class="group">Tour</div>
+    <div class="grid">
+      <button class="item" data-section="Tour">Tour</button>
+      <button class="item" data-section="Upload">Upload</button>
+      <button class="item" data-section="Panos bin">Panos bin</button>
+      <button class="item" data-section="Publish">Publish</button>
+    </div>
+    <div class="group">Edit</div>
+    <div class="grid">
+      <button class="item full" data-section="Orient">Orient</button>
+      <button class="item full" data-section="Hotspots">Hotspots</button>
+      <button class="item full" data-section="Validate">Validate</button>
+    </div>
+  </div>
+
+  <!-- pano carousel -->
+  <div id="carousel">
+    <div class="grab"></div>
+    <h3>Panos in this tour</h3>
+    <div id="thumbs"></div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+
+<script type="module">
+  import { Viewer } from '@photo-sphere-viewer/core';
+  import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+
+  const $ = id => document.getElementById(id);
+  const deg = r => r * 180 / Math.PI;
+  const rad = d => d * Math.PI / 180;
+  const wrap = d => ((d + 180) % 360 + 360) % 360 - 180;
+  const DRAFT_KEY = 'pictureal:draft';
+  const SECTIONS = ['Tour', 'Upload', 'Panos bin', 'Publish', 'Orient', 'Hotspots', 'Validate'];
+
+  // ---- state. Scene follows the UISP scene.json shape: content only, no renderer details ----
+  let scene = blankScene();
+  let current = 0;          // index into scene.media
+  let section = 'Hotspots';
+  let dirty = false;
+  let placing = false;      // Hotspots: next tap places a marker
+  let viewerReady = false;
+
+  function blankScene() {
+    return { title: 'Untitled tour', description: '', media: [], objects: [] };
+  }
+  function pano() { return scene.media[current] || null; }
+  function panoHotspots() {
+    const p = pano();
+    return p ? scene.objects.filter(o => o.mediaId === p.id) : [];
+  }
+
+  // ---- viewer ----
+  const viewer = new Viewer({
+    container: $('viewer'),
+    navbar: ['zoom', 'fullscreen'],
+    defaultZoomLvl: 30,
+    plugins: [[MarkersPlugin, {}]],
+  });
+  const markers = viewer.getPlugin(MarkersPlugin);
+
+  viewer.addEventListener('ready', () => { viewerReady = true; drawMarkers(); });
+  viewer.addEventListener('click', ({ data }) => {
+    if (!placing) return;
+    placeHotspot(wrap(deg(data.yaw)), deg(data.pitch));
+  });
+
+  function drawMarkers() {
+    if (!viewerReady) return;
+    const list = panoHotspots().map((o, i) => ({
+      id: o.id,
+      position: { yaw: o.location.yaw + 'deg', pitch: o.location.pitch + 'deg' },
+      html: `<div class="pm">${i + 1}</div>`,
+      size: { width: 26, height: 26 },
+      tooltip: o.label || 'Hotspot',
+    }));
+    try { markers.setMarkers(list); } catch (e) { console.error(e); setHint('Markers failed to draw'); }
+  }
+
+  async function showPano(i) {
+    if (!scene.media.length) { $('empty').style.display = 'grid'; return; }
+    current = (i + scene.media.length) % scene.media.length;
+    $('empty').style.display = 'none';
+    const p = pano();
+    viewerReady = false;
+    await viewer.setPanorama(p.src, { transition: false });
+    if (p.startView) viewer.rotate({ yaw: rad(p.startView.yaw), pitch: rad(p.startView.pitch) });
+    viewerReady = true;
+    drawMarkers();
+    renderThumbs();
+    renderPanel();
+  }
+
+  // ---- hotspots ----
+  function placeHotspot(yaw, pitch) {
+    const p = pano(); if (!p) return;
+    const label = prompt('Name this hotspot', '');
+    if (label === null) { placing = false; setHint(''); return; }
+    const id = 'obj.' + p.id + '.' + Date.now().toString(36);
+    scene.objects.push({ id, label: label.trim(), mediaId: p.id, location: { yaw: round(yaw), pitch: round(pitch) } });
+    placing = false; setHint('');
+    markDirty(); drawMarkers(); renderPanel();
+    toast('Hotspot added');
+  }
+  const round = n => Math.round(n * 100) / 100;
+
+  // ---- sections ----
+  function openSection(name) {
+    section = name;
+    $('section').textContent = name;
+    document.querySelectorAll('#menu .item').forEach(b => b.classList.toggle('current', b.dataset.section === name));
+    closeMenu(); closeCarousel();
+    panel.classList.add('open');
+    renderPanel();
+  }
+  $('section').onclick = () => panel.classList.toggle('open');
+
+  function renderPanel() {
+    const panel = $('panel');
+    const p = pano();
+    const body = {
+      'Tour': () => `
+        <h2>Tour</h2>
+        <label>Title</label><input id="f-title" value="${esc(scene.title)}">
+        <label>Description</label><textarea id="f-desc">${esc(scene.description)}</textarea>`,
+      'Upload': () => `
+        <h2>Add a panorama</h2>
+        <label>Image URL (equirectangular)</label><input id="f-url" placeholder="https://… or panos/room.jpg">
+        <label>Name</label><input id="f-name" placeholder="Front room">
+        <div class="row"><button class="btn primary" id="addPano">Add panorama</button></div>`,
+      'Panos bin': () => scene.media.length ? scene.media.map((m, i) => `
+        <div class="list-item">
+          <div><strong>${esc(m.title)}</strong><small>${panoHotspots().length && i === current ? panoHotspots().length + ' hotspots' : ''}</small></div>
+          <div class="row" style="margin:0"><button class="btn" data-open="${i}">Open</button><button class="btn" data-del="${i}">Remove</button></div>
+        </div>`).join('') : '<p style="color:var(--ink-dim)">No panoramas yet. Use Upload.</p>',
+      'Publish': () => `
+        <h2>Publish</h2>
+        <p style="color:var(--ink-dim)">Export the scene as scene.json. Pictureal does not upload anything.</p>
+        <div class="row"><button class="btn primary" id="export">Export scene.json</button></div>`,
+      'Orient': () => p ? `
+        <h2>Orient</h2>
+        <p style="color:var(--ink-dim)">Pan and zoom to the view people should see first, then set it.</p>
+        <div class="row"><button class="btn primary" id="setStart">Set start view</button></div>` : emptyNote(),
+      'Hotspots': () => p ? `
+        <h2>Hotspots · ${esc(p.title)}</h2>
+        <p style="color:var(--ink-dim)">${placing ? 'Tap the panorama to place a hotspot.' : 'Add a hotspot, then tap the panorama where it goes.'}</p>
+        <div class="row"><button class="btn primary" id="place">${placing ? 'Cancel' : 'Add hotspot'}</button></div>
+        <div style="margin-top:8px">${panoHotspots().map((o, i) => `
+          <div class="list-item"><div>${i + 1}. ${esc(o.label || 'Hotspot')}<small>yaw ${o.location.yaw}°, pitch ${o.location.pitch}°</small></div>
+          <button class="btn" data-hdel="${o.id}">Remove</button></div>`).join('')}</div>` : emptyNote(),
+      'Validate': () => `<h2>Validate</h2>${findings().map(f => `<div class="finding ${f.bad ? 'bad' : ''}">${esc(f.msg)}</div>`).join('') || '<p>Nothing to fix.</p>'}`,
+    }[section];
+    panel.innerHTML = body ? body() : '';
+    wirePanel();
+  }
+
+  function emptyNote() { return '<h2>' + section + '</h2><p style="color:var(--ink-dim)">Add a panorama in Upload first.</p>'; }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  function wirePanel() {
+    const t = $('f-title'); if (t) t.oninput = () => { scene.title = t.value; markDirty(); };
+    const d = $('f-desc');  if (d) d.oninput = () => { scene.description = d.value; markDirty(); };
+    const add = $('addPano');
+    if (add) add.onclick = () => {
+      const url = $('f-url').value.trim();
+      if (!url) return setHint('Enter an image URL first');
+      const title = $('f-name').value.trim() || 'Panorama ' + (scene.media.length + 1);
+      const id = 'pano.' + Date.now().toString(36);
+      scene.media.push({ id, type: 'panorama', title, src: url });
+      markDirty(); toast('Panorama added');
+      showPano(scene.media.length - 1).then(() => openSection('Panos bin'));
+    };
+    document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { showPano(+b.dataset.open); openSection('Hotspots'); });
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => removePano(+b.dataset.del));
+    const exp = $('export'); if (exp) exp.onclick = exportScene;
+    const ss = $('setStart'); if (ss) ss.onclick = () => {
+      const pos = viewer.getPosition();
+      pano().startView = { yaw: round(wrap(deg(pos.yaw))), pitch: round(deg(pos.pitch)) };
+      markDirty(); toast('Start view set');
+    };
+    const pl = $('place'); if (pl) pl.onclick = () => { placing = !placing; setHint(placing ? 'Tap the panorama to place a hotspot' : ''); renderPanel(); };
+    document.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => {
+      scene.objects = scene.objects.filter(o => o.id !== b.dataset.hdel);
+      markDirty(); drawMarkers(); renderPanel();
+    });
+  }
+
+  function removePano(i) {
+    const m = scene.media[i];
+    if (!confirm('Remove "' + m.title + '" and its hotspots?')) return;
+    scene.objects = scene.objects.filter(o => o.mediaId !== m.id);
+    scene.media.splice(i, 1);
+    markDirty();
+    if (!scene.media.length) { current = 0; markers.clearMarkers(); $('empty').style.display = 'grid'; renderThumbs(); renderPanel(); return; }
+    showPano(Math.min(current, scene.media.length - 1));
+  }
+
+  function findings() {
+    const out = [];
+    if (!scene.title.trim()) out.push({ bad: true, msg: 'The tour needs a title.' });
+    if (!scene.media.length) out.push({ bad: true, msg: 'Add at least one panorama.' });
+    scene.media.forEach(m => {
+      if (!panoHotspotsFor(m.id).length) out.push({ msg: m.title + ' has no hotspots yet.' });
+      if (!m.startView) out.push({ msg: m.title + ' has no start view. Orient sets one.' });
+    });
+    scene.objects.forEach(o => {
+      if (!scene.media.find(m => m.id === o.mediaId)) out.push({ bad: true, msg: 'A hotspot points at a missing panorama.' });
+      if (!o.label) out.push({ msg: 'A hotspot has no name.' });
+    });
+    if (!out.length) out.push({ msg: 'Everything checks out.' });
+    return out;
+  }
+  const panoHotspotsFor = id => scene.objects.filter(o => o.mediaId === id);
+
+  // ---- carousel ----
+  function renderThumbs() {
+    const box = $('thumbs');
+    box.innerHTML = '';
+    scene.media.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.className = 'thumb' + (i === current ? ' current' : '');
+      b.innerHTML = `<div class="img" style="background-image:url('${m.src.replace(/'/g, '%27')}')"></div><span>${esc(m.title)}</span>`;
+      b.onclick = () => { showPano(i); closeCarousel(); };
+      box.appendChild(b);
+    });
+  }
+
+  // ---- sheets ----
+  const menu = $('menu'), carousel = $('carousel'), panel = $('panel');
+  const openMenu = () => { menu.classList.add('open'); closeCarousel(); };
+  const closeMenu = () => menu.classList.remove('open');
+  const openCarousel = () => { if (!scene.media.length) return setHint('No panoramas yet'); carousel.classList.add('open'); closeMenu(); };
+  const closeCarousel = () => carousel.classList.remove('open');
+
+  function watchSwipe(el, onSwipe) {
+    let y0 = null;
+    el.addEventListener('pointerdown', e => { y0 = e.clientY; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerup', e => {
+      if (y0 === null) return;
+      const dy = e.clientY - y0; y0 = null;
+      if (Math.abs(dy) > 40) onSwipe(dy);
+    });
+    el.addEventListener('pointercancel', () => { y0 = null; });
+  }
+  watchSwipe($('stripTop'), dy => { if (dy > 0) openMenu(); });
+  watchSwipe($('stripBottom'), dy => { if (dy < 0) openCarousel(); });
+  let c0 = null;
+  carousel.addEventListener('pointerdown', e => { c0 = e.clientY; });
+  carousel.addEventListener('pointerup', e => { if (c0 !== null && e.clientY - c0 > 40) closeCarousel(); c0 = null; });
+
+  menu.querySelectorAll('.item').forEach(b => b.onclick = () => openSection(b.dataset.section));
+  $('panos-handle').onclick = () => carousel.classList.contains('open') ? closeCarousel() : openCarousel();
+  $('prev').onclick = () => scene.media.length && showPano(current - 1);
+  $('next').onclick = () => scene.media.length && showPano(current + 1);
+
+  $('hide').onclick = () => { $('phone').classList.add('ui-hidden'); closeMenu(); closeCarousel(); panel.classList.remove('open'); };
+  $('show').onclick = () => { $('phone').classList.remove('ui-hidden'); renderPanel(); };
+
+  // ---- save, draft, export ----
+  function markDirty() { dirty = true; $('save').classList.remove('clean'); }
+  $('save').classList.add('clean');
+  $('save').onclick = () => {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(scene));
+    dirty = false; $('save').classList.add('clean');
+    toast('Draft saved on this device');
+  };
+  function exportScene() {
+    const blob = new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (scene.title || 'scene').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---- open / new ----
+  $('newScene').onclick = () => { scene = blankScene(); current = 0; renderThumbs(); renderPanel(); $('empty').style.display = 'grid'; markDirty(); };
+  $('openScene').onclick = () => $('fileIn').click();
+  $('fileIn').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      scene = { title: data.title || 'Untitled tour', description: data.description || '', media: data.media || [], objects: data.objects || [] };
+      current = 0; dirty = false; $('save').classList.add('clean');
+      renderThumbs(); renderPanel();
+      if (scene.media.length) await showPano(0); else $('empty').style.display = 'grid';
+      toast('Scene opened');
+    } catch (err) { setHint('That file is not a valid scene.json'); }
+  };
+
+  // ---- gesture strips ----
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1300);
+  }
+  function setHint(msg) {
+    const h = $('hint'); h.textContent = msg; h.classList.toggle('show', !!msg);
+    if (msg) { clearTimeout(setHint._t); setHint._t = setTimeout(() => h.classList.remove('show'), 2200); }
+  }
+
+  // restore a saved draft, if any
+  const saved = localStorage.getItem(DRAFT_KEY);
+  if (saved) {
+    try { scene = JSON.parse(saved); } catch (e) { /* ignore a bad draft */ }
+  }
+  renderThumbs();
+  openSection(section);
+  if (scene.media.length) showPano(0);
+</script>
+</body>
+</html>
