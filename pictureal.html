@@ -135,6 +135,9 @@
   #needle { position: absolute; top: 50%; left: 50%; width: 2px; height: 8px; background: var(--brass);
     transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); }
 
+  .sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
+  label.btn { display: inline-flex; align-items: center; justify-content: center; }
+
   /* markers */
   .pm { width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: var(--brass-ink);
     border: 2px solid #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
@@ -187,8 +190,8 @@
       <div style="font-size:18px;color:var(--ink);font-weight:600">Pictureal</div>
       <div>Open a scene to start, or add a panorama by URL.</div>
       <div class="row" style="justify-content:center">
-        <button class="btn primary" id="importTours">Import tours.json</button>
-        <button class="btn" id="openScene">Open scene.json</button>
+        <label class="btn primary" for="fileIn">Import tours.json</label>
+        <label class="btn" for="fileIn">Open scene.json</label>
         <button class="btn" id="newScene">New scene</button>
       </div>
     </div>
@@ -245,7 +248,7 @@
   <div id="toast"></div>
 </div>
 
-<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<input type="file" id="fileIn" accept=".json,application/json" class="sr-only">
 
 <script type="module">
   import { Viewer } from '@photo-sphere-viewer/core';
@@ -334,7 +337,7 @@
         <h2>Tour</h2>
         <label>Title</label><input id="f-title" value="${esc(scene.title)}">
         <label>Description</label><textarea id="f-desc">${esc(scene.description)}</textarea>
-        <div class="row"><button class="btn primary" id="importTours2">Import tours.json</button><button class="btn" id="openScene2">Open scene.json</button><button class="btn" id="newScene2">New scene</button></div>`,
+        <div class="row"><label class="btn primary" for="fileIn">Import tours.json</label><label class="btn" for="fileIn">Open scene.json</label><button class="btn" id="newScene2">New scene</button></div>`,
       'Upload': () => `
         <h2>Add a panorama</h2>
         <label>Image URL (equirectangular)</label><input id="f-url" placeholder="https://… or panos/room.jpg">
@@ -385,8 +388,6 @@
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { showPano(+b.dataset.open); openSection('Hotspots'); });
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => removePano(+b.dataset.del));
     const exp = $('export'); if (exp) exp.onclick = exportScene;
-    const it = $('importTours2'); if (it) it.onclick = () => $('fileIn').click();
-    const os2 = $('openScene2'); if (os2) os2.onclick = () => $('fileIn').click();
     const ns2 = $('newScene2'); if (ns2) ns2.onclick = () => $('newScene').click();
     const ss = $('setStart'); if (ss) ss.onclick = () => {
       if (!viewer) return setHint('Viewer is not running');
@@ -490,17 +491,24 @@
   }
 
   // ---- import an existing Pictureality tours.json ----
-  async function importTours(data) {
+  async function importTours(data, opts = {}) {
     if (!data.tours.length) return setHint('This tours.json has no tours');
-    let tour = data.tours[0];
-    if (data.tours.length > 1) {
-      const names = data.tours.map((t, i) => (i + 1) + '. ' + (t.name || t.id)).join('\n');
-      const pick = parseInt(prompt('Which tour?\n' + names, '1'), 10);
-      tour = data.tours[(pick || 1) - 1] || data.tours[0];
+    let tour = null, root = '';
+    if (opts.auto) {
+      const wanted = new URLSearchParams(location.search).get('tour');
+      tour = data.tours.find(t => t.id === wanted) || data.tours[0];
+      root = new URL('.', location.href).href;
+    } else {
+      tour = data.tours[0];
+      if (data.tours.length > 1) {
+        const names = data.tours.map((t, i) => (i + 1) + '. ' + (t.name || t.id)).join('\n');
+        const pick = parseInt(prompt('Which tour?\n' + names, '1'), 10);
+        tour = data.tours[(pick || 1) - 1] || data.tours[0];
+      }
+      const base = (prompt('Base URL where the panorama images live', 'https://stevodee.github.io/Pictureality/') || '').trim();
+      if (!base) return setHint('Import cancelled');
+      root = base.endsWith('/') ? base : base + '/';
     }
-    const base = (prompt('Base URL where the panorama images live', 'https://stevodee.github.io/Pictureality/') || '').trim();
-    if (!base) return setHint('Import cancelled');
-    const root = base.endsWith('/') ? base : base + '/';
     scene = {
       title: tour.name || tour.id || 'Imported tour',
       description: '',
@@ -511,16 +519,28 @@
       })),
       objects: [],
     };
-    current = 0; dirty = true; $('save').classList.remove('clean');
+    current = 0;
+    dirty = !opts.auto; $('save').classList[dirty ? 'remove' : 'add']('clean');
     renderThumbs(); renderPanel();
     if (scene.media.length) await showPano(0); else $('empty').style.display = 'grid';
-    toast('Imported ' + scene.media.length + ' panoramas');
+    if (!opts.auto) toast('Imported ' + scene.media.length + ' panoramas');
+  }
+
+  async function autoLoadTours() {
+    try {
+      const r = await fetch(new URL('tours.json', location.href), { cache: 'no-store' });
+      if (!r.ok) return false;
+      const data = await r.json();
+      if (!Array.isArray(data.tours)) return false;
+      await importTours(data, { auto: true });
+      return true;
+    } catch (e) {
+      return false; // not present, or opened from file:// where fetch is blocked
+    }
   }
 
   // ---- open / new ----
   $('newScene').onclick = () => { scene = blankScene(); current = 0; renderThumbs(); renderPanel(); $('empty').style.display = 'grid'; markDirty(); };
-  $('openScene').onclick = () => $('fileIn').click();
-  $('importTours').onclick = () => $('fileIn').click();
   $('fileIn').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
@@ -569,14 +589,17 @@
     setTimeout(() => setHint('Viewer failed to start: ' + e.message), 300);
   }
 
-  // restore a saved draft, if any
-  const saved = localStorage.getItem(DRAFT_KEY);
-  if (saved) {
-    try { scene = JSON.parse(saved); } catch (e) { /* ignore a bad draft */ }
-  }
-  renderThumbs();
-  openSection(section);
-  if (scene.media.length) showPano(0);
+  // startup: load tours.json from this folder if present, otherwise restore the saved draft
+  (async () => {
+    const loaded = await autoLoadTours();
+    if (!loaded) {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (saved) { try { scene = JSON.parse(saved); } catch (e) { /* ignore a bad draft */ } }
+      renderThumbs();
+      if (scene.media.length) showPano(0);
+    }
+    openSection(section);
+  })();
 </script>
 </body>
 </html>
