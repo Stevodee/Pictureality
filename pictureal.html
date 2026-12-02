@@ -187,7 +187,8 @@
       <div style="font-size:18px;color:var(--ink);font-weight:600">Pictureal</div>
       <div>Open a scene to start, or add a panorama by URL.</div>
       <div class="row" style="justify-content:center">
-        <button class="btn primary" id="openScene">Open scene.json</button>
+        <button class="btn primary" id="importTours">Import tours.json</button>
+        <button class="btn" id="openScene">Open scene.json</button>
         <button class="btn" id="newScene">New scene</button>
       </div>
     </div>
@@ -484,13 +485,43 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  // ---- import an existing Pictureality tours.json ----
+  async function importTours(data) {
+    if (!data.tours.length) return setHint('This tours.json has no tours');
+    let tour = data.tours[0];
+    if (data.tours.length > 1) {
+      const names = data.tours.map((t, i) => (i + 1) + '. ' + (t.name || t.id)).join('\n');
+      const pick = parseInt(prompt('Which tour?\n' + names, '1'), 10);
+      tour = data.tours[(pick || 1) - 1] || data.tours[0];
+    }
+    const base = (prompt('Base URL where the panorama images live', 'https://stevodee.github.io/Pictureality/') || '').trim();
+    if (!base) return setHint('Import cancelled');
+    const root = base.endsWith('/') ? base : base + '/';
+    scene = {
+      title: tour.name || tour.id || 'Imported tour',
+      description: '',
+      media: (tour.panoramas || []).map(p => ({
+        id: p.id, type: 'panorama', title: p.title || p.id,
+        src: root + p.file,
+        links: p.links || [],          // kept as-is for now; converted to hotspots in a later step
+      })),
+      objects: [],
+    };
+    current = 0; dirty = true; $('save').classList.remove('clean');
+    renderThumbs(); renderPanel();
+    if (scene.media.length) await showPano(0); else $('empty').style.display = 'grid';
+    toast('Imported ' + scene.media.length + ' panoramas');
+  }
+
   // ---- open / new ----
   $('newScene').onclick = () => { scene = blankScene(); current = 0; renderThumbs(); renderPanel(); $('empty').style.display = 'grid'; markDirty(); };
   $('openScene').onclick = () => $('fileIn').click();
+  $('importTours').onclick = () => $('fileIn').click();
   $('fileIn').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
       const data = JSON.parse(await f.text());
+      if (Array.isArray(data.tours)) { await importTours(data); return; }
       scene = { title: data.title || 'Untitled tour', description: data.description || '', media: data.media || [], objects: data.objects || [] };
       current = 0; dirty = false; $('save').classList.add('clean');
       renderThumbs(); renderPanel();
