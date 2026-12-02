@@ -63,13 +63,29 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": -41.0,
+        "yaw": -41,
         "pitch": -4.5
       },
       "actions": [
         {
           "type": "goto",
           "scene": "img-20260728-113619-00-197-pureshot"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20260728-113252-00-194-pureshot-2",
+      "label": "Right Front",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": 54.8,
+        "pitch": -1.1
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20260728-113252-00-194-pureshot"
         }
       ]
     }
