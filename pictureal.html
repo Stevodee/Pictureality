@@ -333,7 +333,8 @@
       'Tour': () => `
         <h2>Tour</h2>
         <label>Title</label><input id="f-title" value="${esc(scene.title)}">
-        <label>Description</label><textarea id="f-desc">${esc(scene.description)}</textarea>`,
+        <label>Description</label><textarea id="f-desc">${esc(scene.description)}</textarea>
+        <div class="row"><button class="btn primary" id="importTours2">Import tours.json</button><button class="btn" id="openScene2">Open scene.json</button><button class="btn" id="newScene2">New scene</button></div>`,
       'Upload': () => `
         <h2>Add a panorama</h2>
         <label>Image URL (equirectangular)</label><input id="f-url" placeholder="https://… or panos/room.jpg">
@@ -384,6 +385,9 @@
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { showPano(+b.dataset.open); openSection('Hotspots'); });
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => removePano(+b.dataset.del));
     const exp = $('export'); if (exp) exp.onclick = exportScene;
+    const it = $('importTours2'); if (it) it.onclick = () => $('fileIn').click();
+    const os2 = $('openScene2'); if (os2) os2.onclick = () => $('fileIn').click();
+    const ns2 = $('newScene2'); if (ns2) ns2.onclick = () => $('newScene').click();
     const ss = $('setStart'); if (ss) ss.onclick = () => {
       if (!viewer) return setHint('Viewer is not running');
       const pos = viewer.getPosition();
