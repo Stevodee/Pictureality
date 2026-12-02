@@ -223,7 +223,6 @@
 <script type="module">
   import { Viewer } from '@photo-sphere-viewer/core';
   import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
-  import { buildSnapshot, publishPaths } from './publish-snapshot.js';
 
   // ---------- helpers ----------
   const $ = id => document.getElementById(id);
@@ -290,7 +289,7 @@
         try { sc = await J(`scenes/${id}.json`); path = sc.media[0].descriptor; desc = await J(path); } catch (e) { /* reported by validate */ }
         S[id] = { sc, desc, path };
       }
-    } catch (e) { setHint('cannot load tour: ' + e.message, true); return; }
+    } catch (e) { setHint('cannot load tour: ' + e.message, true); $('empty').classList.add('show'); return; }
     $('empty').classList.remove('show');
     setHint(`${ids.length} scenes loaded`);
     updateSaveDot();
@@ -506,6 +505,8 @@
   }
 
   // ---------- publish: same as admin2, through publish-snapshot.js ----------
+  let pubLib = null;
+  async function lib() { if (!pubLib) pubLib = await import('./publish-snapshot.js'); return pubLib; }
   const apiOf = p => `https://api.github.com/repos/${repoOf()}/contents/${p}`;
   const ghH = () => ({ Authorization: 'token ' + TOKEN, Accept: 'application/vnd.github+json' });
   const readSaved = p => fetch(`https://raw.githubusercontent.com/${repoOf()}/main/${p}?cb=${Date.now()}`, { cache: 'no-store' })
@@ -525,6 +526,7 @@
     if (dirty.size || dirtyScenes.size) return pubMsg('save your changes first; publish reads saved state', true);
     pubMsg('checking saved state…');
     try {
+      const { buildSnapshot } = await lib();
       const r = await buildSnapshot(tour, readSaved);
       if (!r.ok) return pubMsg(`blocked by ${r.errors.length} error(s): ` + r.errors.map(e => e.msg).join(' | '), true);
       const content = b64(JSON.stringify(r.snapshot, null, 2));
@@ -544,6 +546,7 @@
     if (!TOKEN) return pubMsg('paste a token in the Tour section first', true);
     if (!confirm(`Unpublish "${tour}"? Its live URL stops working immediately.`)) return;
     try {
+      const { publishPaths } = await lib();
       for (const path of publishPaths(tour)) {
         const sha = await shaOf(path);
         if (!sha) continue;
@@ -551,7 +554,7 @@
           body: JSON.stringify({ message: `Unpublish ${tour}`, sha, branch: 'main' }) });
         if (!d.ok) throw new Error((await d.json()).message || d.status);
       }
-      pubMsg(`unpublished: ${publishPaths(tour).join(', ')}`);
+      pubMsg(`unpublished: ${(await lib()).publishPaths(tour).join(', ')}`);
     } catch (e) { pubMsg('unpublish failed: ' + e.message, true); }
   }
 
@@ -713,8 +716,9 @@
   const q = new URLSearchParams(location.search).get('t');
   updateSaveDot();
   openSection('Tour');
-  if (q) { $('tourIn').value = q; loadTour(q); }
-  else $('empty').classList.add('show');
+  const start = q || $('tourIn').value.trim() || 'my-tour';
+  $('tourIn').value = start;
+  loadTour(start);
 </script>
 </body>
 </html>
