@@ -58,7 +58,7 @@
   #topbar { position: absolute; top: calc(26px + var(--safe-top)); left: 12px; right: 12px;
     height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px;
     background: var(--chrome); border: 1px solid var(--line); border-radius: 12px;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 12; }
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 25; }
   #brand { font-weight: 600; letter-spacing: .01em; }
   #section { color: var(--ink-dim); font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -83,7 +83,7 @@
   #panos-handle { flex: 1; }
 
   /* section panel, under the top bar */
-  #panel { position: absolute; left: 12px; right: 12px; top: calc(86px + var(--safe-top));
+  #panel { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top));
     bottom: calc(80px + var(--safe-bottom)); background: var(--chrome); border: 1px solid var(--line);
     border-radius: 12px; padding: 14px; overflow: auto; z-index: 12; display: none;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -101,7 +101,7 @@
   .finding.bad { color: var(--bad); }
 
   /* menu sheet, drops from top */
-  #menu { position: absolute; left: 12px; right: 12px; top: calc(86px + var(--safe-top)); z-index: 20;
+  #menu { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top)); z-index: 20;
     background: rgba(27,35,32,.94); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
     transform: translateY(-130%); transition: transform .25s ease; }
   #menu.open { transform: translateY(0); }
@@ -126,6 +126,15 @@
   .thumb.current .img { border-color: #fff; }
   .thumb span { display: block; margin-top: 4px; font-size: 12px; color: var(--ink); }
 
+  /* compass: centred across the pano area, restored from the Pictureality viewer */
+  #compass { position: absolute; left: 50%; transform: translateX(-50%); top: calc(82px + var(--safe-top));
+    display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px;
+    background: var(--chrome); border: 1px solid var(--line); z-index: 12; pointer-events: none;
+    font-size: 12px; font-variant-numeric: tabular-nums; }
+  #needle-dial { width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%; position: relative; flex-shrink: 0; }
+  #needle { position: absolute; top: 50%; left: 50%; width: 2px; height: 8px; background: var(--brass);
+    transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); }
+
   /* markers */
   .pm { width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: var(--brass-ink);
     border: 2px solid #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
@@ -136,6 +145,33 @@
   #hint { position: fixed; left: 12px; right: 12px; bottom: calc(76px + var(--safe-bottom)); z-index: 15; text-align: center;
     color: var(--ink); background: var(--chrome); border-radius: 9px; padding: 8px; font-size: 14px; display: none; }
   #hint.show { display: block; }
+
+  /* desktop: full-height panorama on the left, controls in a fixed sidebar on the right.
+     #phone already stops short of the sidebar, so the bars use 12px insets inside it. */
+  @media (min-width: 900px) {
+    :root { --side: 340px; }
+    #phone { right: var(--side); }
+    .strip, .pull { display: none; }
+    #bottombar, #hint { right: 12px; }
+    #carousel { right: 0; }
+    /* top bar moves into the sidebar header, spanning only the sidebar */
+    #topbar {
+      position: fixed; top: 0; left: auto; right: 0; width: var(--side); height: 52px;
+      border-radius: 0; border-width: 0 0 1px 0; padding: 0 14px;
+    }
+    #hide { right: 12px; top: 12px; }
+    #show { right: 12px; top: 12px; }
+    #compass { top: 12px; }
+    #menu {
+      position: fixed; top: 53px; right: 0; left: auto; width: var(--side);
+      max-height: 40vh; overflow: auto; transform: none !important;
+      border-radius: 0; border-width: 0 0 1px 0; padding: 16px;
+    }
+    #panel {
+      position: fixed; top: calc(40vh + 53px); right: 0; left: auto; bottom: 0; width: var(--side);
+      display: block !important; border-radius: 0; border-width: 0; margin: 0; overflow: auto;
+    }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     #menu, #carousel, .chrome { transition: none; }
@@ -170,6 +206,7 @@
   </div>
   <button id="hide" class="chrome">Hide UI</button>
   <button id="show">Show UI</button>
+  <div id="compass" class="chrome"><div id="needle-dial"><div id="needle"></div></div><span id="deg">000°</span></div>
 
   <div id="panel"></div>
   <div id="hint"></div>
@@ -237,23 +274,8 @@
     return p ? scene.objects.filter(o => o.mediaId === p.id) : [];
   }
 
-  // ---- viewer ----
-  const viewer = new Viewer({
-    container: $('viewer'),
-    navbar: ['zoom', 'fullscreen'],
-    defaultZoomLvl: 30,
-    plugins: [[MarkersPlugin, {}]],
-  });
-  const markers = viewer.getPlugin(MarkersPlugin);
-
-  viewer.addEventListener('ready', () => { viewerReady = true; drawMarkers(); });
-  viewer.addEventListener('click', ({ data }) => {
-    if (!placing) return;
-    placeHotspot(wrap(deg(data.yaw)), deg(data.pitch));
-  });
-
   function drawMarkers() {
-    if (!viewerReady) return;
+    if (!viewer || !viewerReady) return;
     const list = panoHotspots().map((o, i) => ({
       id: o.id,
       position: { yaw: o.location.yaw + 'deg', pitch: o.location.pitch + 'deg' },
@@ -266,6 +288,7 @@
 
   async function showPano(i) {
     if (!scene.media.length) { $('empty').style.display = 'grid'; return; }
+    if (!viewer) return;
     current = (i + scene.media.length) % scene.media.length;
     $('empty').style.display = 'none';
     const p = pano();
@@ -361,6 +384,7 @@
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => removePano(+b.dataset.del));
     const exp = $('export'); if (exp) exp.onclick = exportScene;
     const ss = $('setStart'); if (ss) ss.onclick = () => {
+      if (!viewer) return setHint('Viewer is not running');
       const pos = viewer.getPosition();
       pano().startView = { yaw: round(wrap(deg(pos.yaw))), pitch: round(deg(pos.pitch)) };
       markDirty(); toast('Start view set');
@@ -378,7 +402,7 @@
     scene.objects = scene.objects.filter(o => o.mediaId !== m.id);
     scene.media.splice(i, 1);
     markDirty();
-    if (!scene.media.length) { current = 0; markers.clearMarkers(); $('empty').style.display = 'grid'; renderThumbs(); renderPanel(); return; }
+    if (!scene.media.length) { current = 0; markers?.clearMarkers(); $('empty').style.display = 'grid'; renderThumbs(); renderPanel(); return; }
     showPano(Math.min(current, scene.media.length - 1));
   }
 
@@ -483,6 +507,31 @@
   function setHint(msg) {
     const h = $('hint'); h.textContent = msg; h.classList.toggle('show', !!msg);
     if (msg) { clearTimeout(setHint._t); setHint._t = setTimeout(() => h.classList.remove('show'), 2200); }
+  }
+
+  // ---- viewer (created last, so gesture and button handlers are always bound) ----
+  let viewer = null, markers = null;
+  try {
+    viewer = new Viewer({
+      container: $('viewer'),
+      navbar: ['zoom', 'fullscreen'],
+      defaultZoomLvl: 30,
+      plugins: [[MarkersPlugin, {}]],
+    });
+    markers = viewer.getPlugin(MarkersPlugin);
+    viewer.addEventListener('ready', () => { viewerReady = true; drawMarkers(); });
+    viewer.addEventListener('click', ({ data }) => {
+      if (!placing) return;
+      placeHotspot(wrap(deg(data.yaw)), deg(data.pitch));
+    });
+    viewer.addEventListener('position-updated', ({ position }) => {
+      const h = Math.round((wrap(deg(position.yaw)) + 360) % 360);
+      $('needle').style.transform = `translate(-50%, -100%) rotate(${h}deg)`;
+      $('deg').textContent = String(h).padStart(3, '0') + '°';
+    });
+  } catch (e) {
+    console.error('Viewer failed to start', e);
+    setTimeout(() => setHint('Viewer failed to start: ' + e.message), 300);
   }
 
   // restore a saved draft, if any
