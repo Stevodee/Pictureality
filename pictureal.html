@@ -16,31 +16,26 @@
 </script>
 <style>
   :root {
-    --bg: #1b2320;
-    --ink: #ece8dc;
-    --ink-dim: #a7ada6;
-    --chrome: rgba(27, 35, 32, .86);
-    --line: rgba(236, 232, 220, .16);
-    --brass: #c9a05a;
-    --brass-ink: #1b1608;
-    --bad: #d9785f;
+    --bg: #1b2320; --ink: #ece8dc; --ink-dim: #a7ada6;
+    --chrome: rgba(27, 35, 32, .88); --line: rgba(236, 232, 220, .16);
+    --brass: #c9a05a; --brass-ink: #1b1608; --bad: #d9785f;
+    --side: 340px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
-  button, input, textarea { font: inherit; color: inherit; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  input, select { background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
   #phone { position: fixed; inset: 0; }
-
-  /* viewer fills the phone */
   #viewer { position: absolute; inset: 0; }
-  #empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px;
-    text-align: center; color: var(--ink-dim); }
-  #empty button { margin-top: 12px; }
+  #empty { position: absolute; inset: 0; display: none; place-items: center; padding: 32px; text-align: center; color: var(--ink-dim); z-index: 4; }
+  #empty.show { display: grid; }
+  #empty .row { justify-content: center; }
 
   /* gesture strips: always live, never visible */
   .strip { position: absolute; left: 0; right: 0; z-index: 10; touch-action: none; }
@@ -51,82 +46,30 @@
   .chrome { transition: opacity .2s ease; }
   #phone.ui-hidden .chrome { opacity: 0; pointer-events: none; }
 
-  .pull { position: absolute; top: calc(10px + var(--safe-top)); left: 50%; margin-left: -28px;
-    width: 56px; height: 5px; border-radius: 3px; background: #fff; z-index: 11;
-    box-shadow: 0 0 0 .5px rgba(0,0,0,.4); }
+  .pull { position: absolute; top: calc(10px + var(--safe-top)); left: 50%; margin-left: -28px; width: 56px; height: 5px;
+    border-radius: 3px; background: #fff; z-index: 11; box-shadow: 0 0 0 .5px rgba(0,0,0,.4); }
 
-  #topbar { position: absolute; top: calc(26px + var(--safe-top)); left: 12px; right: 12px;
-    height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px;
+  #topbar { position: absolute; top: calc(26px + var(--safe-top)); left: 12px; right: 12px; height: 52px;
+    display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; z-index: 25;
     background: var(--chrome); border: 1px solid var(--line); border-radius: 12px;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 25; }
-  #brand { font-weight: 600; letter-spacing: .01em; }
-  #section { color: var(--ink-dim); font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #brand { font-weight: 600; }
+  #section { color: var(--ink-dim); font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 
   .btn { height: 36px; min-width: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
-    background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; }
+    background: transparent; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; }
   .btn.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
   .btn:disabled { opacity: .4; }
   #save { position: relative; }
-  #save .dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); }
-  #save.clean .dot { display: none; }
+  #save .dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); display: none; }
+  #save.dirty .dot { display: block; }
 
-  #hide, #show { position: absolute; right: 12px; z-index: 13; height: 30px; padding: 0 12px;
-    border-radius: 9px; background: var(--chrome); border: 1px solid var(--line); font-size: 13px; }
+  #hide, #show { position: absolute; right: 12px; z-index: 13; height: 30px; padding: 0 12px; border-radius: 9px;
+    background: var(--chrome); border: 1px solid var(--line); font-size: 13px; }
   #hide { top: calc(90px + var(--safe-top)); }
   #show { top: calc(8px + var(--safe-top)); display: none; }
   #phone.ui-hidden #show { display: block; }
 
-  #bottombar { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom));
-    height: 50px; display: flex; gap: 8px; z-index: 12; }
-  #bottombar .btn { height: 50px; }
-  #bottombar .prev, #bottombar .next { flex: 0 0 76px; }
-  #panos-handle { flex: 1; }
-
-  /* section panel, under the top bar */
-  #panel { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top));
-    bottom: calc(80px + var(--safe-bottom)); background: var(--chrome); border: 1px solid var(--line);
-    border-radius: 12px; padding: 14px; overflow: auto; z-index: 12; display: none;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  #panel.open { display: block; }
-  #panel h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
-  #panel label { display: block; color: var(--ink-dim); font-size: 13px; margin: 10px 0 4px; }
-  #panel input, #panel textarea { width: 100%; background: rgba(0,0,0,.25); border: 1px solid var(--line);
-    border-radius: 8px; padding: 9px 10px; }
-  #panel textarea { min-height: 70px; resize: vertical; }
-  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .list-item small { color: var(--ink-dim); display: block; }
-  .finding { padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .finding.bad { color: var(--bad); }
-
-  /* menu sheet, drops from top */
-  #menu { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top)); z-index: 20;
-    background: rgba(27,35,32,.94); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
-    transform: translateY(-130%); transition: transform .25s ease; }
-  #menu.open { transform: translateY(0); }
-  #menu .group { color: var(--ink-dim); font-size: 13px; margin: 10px 0 6px; }
-  #menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  #menu .item { height: 44px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.04);
-    text-align: left; padding: 0 12px; }
-  #menu .item.full { grid-column: 1 / -1; }
-  #menu .item.current { border-color: var(--brass); color: var(--brass); }
-  #menu .item.current::after { content: "current"; float: right; font-size: 12px; color: var(--ink-dim); }
-
-  /* pano carousel, translucent and tinted */
-  #carousel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 14px 12px calc(14px + var(--safe-bottom));
-    background: rgba(27,35,32,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    border-radius: 14px 14px 0 0; transform: translateY(100%); transition: transform .25s ease; }
-  #carousel.open { transform: translateY(0); }
-  #carousel .grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); margin: 0 auto 10px; }
-  #carousel h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
-  #thumbs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
-  .thumb { flex: 0 0 96px; scroll-snap-align: start; background: none; border: 0; padding: 0; text-align: left; }
-  .thumb .img { width: 96px; height: 64px; border-radius: 6px; border: 2px solid transparent; background: #33413b center/cover no-repeat; }
-  .thumb.current .img { border-color: #fff; }
-  .thumb span { display: block; margin-top: 4px; font-size: 12px; color: var(--ink); }
-
-  /* compass: centred across the pano area, restored from the Pictureality viewer */
   #compass { position: absolute; left: 50%; transform: translateX(-50%); top: calc(82px + var(--safe-top));
     display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px;
     background: var(--chrome); border: 1px solid var(--line); z-index: 12; pointer-events: none;
@@ -135,78 +78,109 @@
   #needle { position: absolute; top: 50%; left: 50%; width: 2px; height: 8px; background: var(--brass);
     transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); }
 
-  .sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
-  label.btn { display: inline-flex; align-items: center; justify-content: center; }
+  #bottombar { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); height: 50px;
+    display: flex; gap: 8px; z-index: 12; }
+  #bottombar .btn { height: 50px; }
+  #bottombar .prev, #bottombar .next { flex: 0 0 76px; }
+  #panos-handle { flex: 1; }
 
-  /* markers */
-  .pm { width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: var(--brass-ink);
-    border: 2px solid #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  #panel { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top)); bottom: calc(80px + var(--safe-bottom));
+    background: var(--chrome); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow: auto; z-index: 12;
+    display: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #panel.open { display: block; }
+  #panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+  #panel h3 { margin: 14px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+  #panel label { display: block; color: var(--ink-dim); font-size: 13px; margin: 10px 0 4px; }
+  #panel input, #panel select { width: 100%; }
+  #panel input[type=checkbox] { width: auto; }
+  #panel .dim { color: var(--ink-dim); font-size: 13px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .item .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item small { color: var(--ink-dim); display: block; font-size: 12px; }
+  .tag { font-size: 12px; color: var(--ink-dim); white-space: nowrap; }
+  .tag.none { color: var(--bad); }
+  .ok { color: var(--ink-dim); }
+  .err { color: var(--bad); } .warn { color: var(--brass); }
+  .finding { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; cursor: pointer; }
 
-  #toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40;
-    background: rgba(0,0,0,.75); padding: 9px 14px; border-radius: 9px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; }
-  #toast.show { opacity: 1; }
-  #hint { position: fixed; left: 12px; right: 12px; bottom: calc(76px + var(--safe-bottom)); z-index: 15; text-align: center;
-    color: var(--ink); background: var(--chrome); border-radius: 9px; padding: 8px; font-size: 14px; display: none; }
+  #menu { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top)); z-index: 20;
+    background: rgba(27,35,32,.95); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+    transform: translateY(-130%); transition: transform .25s ease; }
+  #menu.open { transform: translateY(0); }
+  #menu .group { color: var(--ink-dim); font-size: 13px; margin: 10px 0 6px; }
+  #menu .group:first-child { margin-top: 0; }
+  #menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #menu .mi { height: 44px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.04); text-align: left; padding: 0 12px; }
+  #menu .mi.full { grid-column: 1 / -1; }
+  #menu .mi.current { border-color: var(--brass); color: var(--brass); }
+  #menu .mi.current::after { content: "current"; float: right; font-size: 12px; color: var(--ink-dim); line-height: 44px; }
+
+  #carousel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 14px 12px calc(14px + var(--safe-bottom));
+    background: rgba(27,35,32,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 14px 14px 0 0; transform: translateY(100%); transition: transform .25s ease; }
+  #carousel.open { transform: translateY(0); }
+  #carousel .grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); margin: 0 auto 10px; }
+  #carousel h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
+  #thumbs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .thumb { flex: 0 0 96px; scroll-snap-align: start; background: none; border: 0; padding: 0; text-align: left; color: var(--ink); }
+  .thumb .img { width: 96px; height: 64px; border-radius: 6px; border: 2px solid transparent; background: #33413b center/cover no-repeat; }
+  .thumb.current .img { border-color: #fff; }
+  .thumb span { display: block; margin-top: 4px; font-size: 12px; }
+
+  /* hotspot markers: same SVG icons as admin2 */
+  .hs { width: 32px; height: 32px; border-radius: 50%; background: var(--brass); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .hs svg { width: 100%; height: 100%; padding: 6px; box-sizing: border-box; fill: none; stroke: #1a1206; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #hint { position: absolute; left: 12px; right: 12px; bottom: calc(76px + var(--safe-bottom)); z-index: 15; text-align: center;
+    background: var(--chrome); border-radius: 9px; padding: 8px 10px; font-size: 14px; display: none; }
   #hint.show { display: block; }
+  #toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 40; background: rgba(0,0,0,.75);
+    padding: 9px 14px; border-radius: 9px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #toast.show { opacity: 1; }
 
-  /* desktop: full-height panorama on the left, controls in a fixed sidebar on the right.
-     #phone already stops short of the sidebar, so the bars use 12px insets inside it. */
+  /* desktop: full-height panorama on the left, controls in a fixed sidebar on the right */
   @media (min-width: 900px) {
-    :root { --side: 340px; }
     #phone { right: var(--side); }
     .strip, .pull { display: none; }
+    #topbar { position: fixed; top: 0; left: auto; right: 0; width: var(--side); height: 52px; border-radius: 0;
+      border-width: 0 0 1px 0; padding: 0 14px; }
     #bottombar, #hint { right: 12px; }
     #carousel { right: 0; }
-    /* top bar moves into the sidebar header, spanning only the sidebar */
-    #topbar {
-      position: fixed; top: 0; left: auto; right: 0; width: var(--side); height: 52px;
-      border-radius: 0; border-width: 0 0 1px 0; padding: 0 14px;
-    }
-    #hide { right: 12px; top: 12px; }
-    #show { right: 12px; top: 12px; }
+    #hide, #show { right: 12px; top: 12px; }
     #compass { top: 12px; }
-    #menu {
-      position: fixed; top: 53px; right: 0; left: auto; width: var(--side);
-      max-height: 40vh; overflow: auto; transform: none !important;
-      border-radius: 0; border-width: 0 0 1px 0; padding: 16px;
-    }
-    #panel {
-      position: fixed; top: calc(40vh + 53px); right: 0; left: auto; bottom: 0; width: var(--side);
-      display: block !important; border-radius: 0; border-width: 0; margin: 0; overflow: auto;
-    }
+    #menu { position: fixed; top: 53px; right: 0; left: auto; width: var(--side); max-height: 40vh; overflow: auto;
+      transform: none !important; border-radius: 0; border-width: 0 0 1px 0; padding: 16px; }
+    #panel { position: fixed; top: calc(40vh + 53px); right: 0; left: auto; bottom: 0; width: var(--side); display: block;
+      border-radius: 0; border-width: 0; margin: 0; }
+    #panel:not(.open) { display: none; }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    #menu, #carousel, .chrome { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { #menu, #carousel, .chrome { transition: none; } }
 </style>
 </head>
 <body>
 <div id="phone">
-
   <div id="viewer"></div>
+
   <div id="empty">
     <div>
       <div style="font-size:18px;color:var(--ink);font-weight:600">Pictureal</div>
-      <div>Open a scene to start, or add a panorama by URL.</div>
+      <div>Enter a tour id to load it from the repo, the same as admin2.</div>
       <div class="row" style="justify-content:center">
-        <label class="btn primary" for="fileIn">Import tours.json</label>
-        <label class="btn" for="fileIn">Open scene.json</label>
-        <button class="btn" id="newScene">New scene</button>
+        <input id="tourIn" type="text" value="my-tour" style="width:160px">
+        <button class="btn primary" id="loadBtn">Load</button>
       </div>
     </div>
   </div>
 
-  <!-- gesture strips -->
   <div class="strip strip-top" id="stripTop"></div>
   <div class="strip strip-bottom" id="stripBottom"></div>
 
-  <!-- visible chrome -->
   <div class="pull chrome"></div>
   <div id="topbar" class="chrome">
     <span id="brand">Pictureal</span>
-    <span id="section">Hotspots</span>
-    <button class="btn" id="save"><span class="dot"></span>Save</button>
+    <span id="section">Tour</span>
+    <button class="btn" id="save" disabled><span class="dot"></span>Save</button>
   </div>
   <button id="hide" class="chrome">Hide UI</button>
   <button id="show">Show UI</button>
@@ -216,29 +190,27 @@
   <div id="hint"></div>
 
   <div id="bottombar" class="chrome">
-    <button class="btn prev" id="prev">Prev</button>
+    <button class="btn prev" id="prev">◀ Prev</button>
     <button class="btn" id="panos-handle">▲ Panos</button>
-    <button class="btn next" id="next">Next</button>
+    <button class="btn next" id="next">Next ▶</button>
   </div>
 
-  <!-- menu -->
   <div id="menu">
     <div class="group">Tour</div>
     <div class="grid">
-      <button class="item" data-section="Tour">Tour</button>
-      <button class="item" data-section="Upload">Upload</button>
-      <button class="item" data-section="Panos bin">Panos bin</button>
-      <button class="item" data-section="Publish">Publish</button>
+      <button class="mi" data-section="Tour">Tour</button>
+      <button class="mi" data-section="Upload">Upload</button>
+      <button class="mi" data-section="Panos bin">Panos bin</button>
+      <button class="mi" data-section="Publish">Publish</button>
     </div>
     <div class="group">Edit</div>
     <div class="grid">
-      <button class="item full" data-section="Orient">Orient</button>
-      <button class="item full" data-section="Hotspots">Hotspots</button>
-      <button class="item full" data-section="Validate">Validate</button>
+      <button class="mi full" data-section="Orient">Orient</button>
+      <button class="mi full" data-section="Hotspots">Hotspots</button>
+      <button class="mi full" data-section="Validate">Validate</button>
     </div>
   </div>
 
-  <!-- pano carousel -->
   <div id="carousel">
     <div class="grab"></div>
     <h3>Panos in this tour</h3>
@@ -248,215 +220,450 @@
   <div id="toast"></div>
 </div>
 
-<input type="file" id="fileIn" accept=".json,application/json" class="sr-only">
-
 <script type="module">
   import { Viewer } from '@photo-sphere-viewer/core';
   import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+  import { buildSnapshot, publishPaths } from './publish-snapshot.js';
 
+  // ---------- helpers ----------
   const $ = id => document.getElementById(id);
-  const deg = r => r * 180 / Math.PI;
-  const rad = d => d * Math.PI / 180;
   const wrap = d => ((d + 180) % 360 + 360) % 360 - 180;
-  const DRAFT_KEY = 'pictureal:draft';
-  const SECTIONS = ['Tour', 'Upload', 'Panos bin', 'Publish', 'Orient', 'Hotspots', 'Validate'];
+  const norm = d => ((d % 360) + 360) % 360;
+  const deg = r => r * 180 / Math.PI;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const b64 = s => btoa(unescape(encodeURIComponent(s)));
 
-  // ---- state. Scene follows the UISP scene.json shape: content only, no renderer details ----
-  let scene = blankScene();
-  let current = 0;          // index into scene.media
-  let section = 'Hotspots';
-  let dirty = false;
-  let placing = false;      // Hotspots: next tap places a marker
-  let viewerReady = false;
+  const ICONS = {
+    door: '<svg viewBox="0 0 24 24"><path d="M7 21V4h10v17M5 21h14"/><circle cx="14.5" cy="12.5" r="1.2" fill="#1a1206" stroke="none"/></svg>',
+    stairs: '<svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="1.4" fill="#1a1206" stroke="none"/><path d="M12 11v7"/></svg>',
+    ground: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="4"/><ellipse cx="12" cy="14" rx="3" ry="1.5" fill="#1a1206" stroke="none"/></svg>',
+    room: '<svg viewBox="0 0 24 24"><path d="M9 20H4V5h16v15h-5"/><circle cx="12" cy="12" r="1.6" fill="#1a1206" stroke="none"/></svg>',
+  };
+  const markerHTML = v => `<div class="hs">${ICONS[v] || ICONS.door}</div>`;
 
-  function blankScene() {
-    return { title: 'Untitled tour', description: '', media: [], objects: [] };
+  // ---------- state (same shape as admin2) ----------
+  let TOKEN = '';                       // session only, never stored
+  let S = {}, ids = [], tour = '', cur = null, picked = null, movingIdx = null, arrivalFor = null;
+  let viewer = null, markers = null, viewerReady = false, pendingDraw = null, hopOn = true;
+  let section = 'Tour';
+  const dirty = new Set();              // descriptors with changed orientation
+  const dirtyScenes = new Set();        // scene files with changed hotspots
+  let lastFindings = { error: [], warn: [], info: [] };
+
+  const sourceVal = () => ($('source') ? $('source').value : (self.__src || 'github'));
+  const ownerVal = () => (self.__owner || 'Stevodee');
+  const repoVal = () => (self.__repo || 'Pictureality');
+  const repoOf = () => `${ownerVal()}/${repoVal()}`;
+  const srcUrl = u => sourceVal() === 'github'
+    ? `https://raw.githubusercontent.com/${repoOf()}/main/${u}?cb=${Date.now()}` : u;
+  const J = async u => { const r = await fetch(srcUrl(u), { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+
+  function setHint(msg, bad) {
+    const h = $('hint'); h.textContent = msg; h.classList.toggle('show', !!msg); h.style.color = bad ? 'var(--bad)' : '';
+    clearTimeout(setHint._t); if (msg) setHint._t = setTimeout(() => h.classList.remove('show'), 2600);
   }
-  function pano() { return scene.media[current] || null; }
-  function panoHotspots() {
-    const p = pano();
-    return p ? scene.objects.filter(o => o.mediaId === p.id) : [];
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1300); }
+  const status = (m, bad) => setHint(m, bad);
+  function updateSaveDot() {
+    const n = dirty.size + dirtyScenes.size;
+    $('save').disabled = n === 0;
+    $('save').classList.toggle('dirty', n > 0);
   }
 
-  function drawMarkers() {
-    if (!viewer || !viewerReady) return;
-    const list = panoHotspots().map((o, i) => ({
-      id: o.id,
-      position: { yaw: o.location.yaw + 'deg', pitch: o.location.pitch + 'deg' },
-      html: `<div class="pm">${i + 1}</div>`,
-      size: { width: 26, height: 26 },
-      tooltip: o.label || 'Hotspot',
-    }));
-    try { markers.setMarkers(list); } catch (e) { console.error(e); setHint('Markers failed to draw'); }
-  }
+  // ---------- names ----------
+  const short = id => id.replace(/-pureshot.*$/, '');
+  const nameOf = id => {
+    const x = S[id] || {};
+    const d = (x.sc && x.sc.description) || (x.desc && x.desc.description);
+    return (d && String(d).trim()) || (x.sc && x.sc.title) || short(id);
+  };
 
-  async function showPano(i) {
-    if (!scene.media.length) { $('empty').style.display = 'grid'; return; }
-    if (!viewer) return;
-    current = (i + scene.media.length) % scene.media.length;
-    $('empty').style.display = 'none';
-    const p = pano();
-    viewerReady = false;
-    await viewer.setPanorama(p.src, { transition: false });
-    if (p.startView) viewer.rotate({ yaw: rad(p.startView.yaw), pitch: rad(p.startView.pitch) });
-    viewerReady = true;
-    drawMarkers();
+  // ---------- load: tours/<t>.json, scenes/<id>.json, then each descriptor (same as admin2) ----------
+  async function loadTour(t) {
+    setHint('loading…');
+    try {
+      const td = await J(`tours/${t}.json`);
+      ids = td.scenes || []; tour = t; S = {}; dirty.clear(); dirtyScenes.clear();
+      for (const id of ids) {
+        let sc = null, desc = null, path = null;
+        try { sc = await J(`scenes/${id}.json`); path = sc.media[0].descriptor; desc = await J(path); } catch (e) { /* reported by validate */ }
+        S[id] = { sc, desc, path };
+      }
+    } catch (e) { setHint('cannot load tour: ' + e.message, true); return; }
+    $('empty').classList.remove('show');
+    setHint(`${ids.length} scenes loaded`);
+    updateSaveDot();
     renderThumbs();
-    renderPanel();
+    open(ids[0]);
+    validate();
   }
 
-  // ---- hotspots ----
-  function placeHotspot(yaw, pitch) {
-    const p = pano(); if (!p) return;
-    const label = prompt('Name this hotspot', '');
-    if (label === null) { placing = false; setHint(''); return; }
-    const id = 'obj.' + p.id + '.' + Date.now().toString(36);
-    scene.objects.push({ id, label: label.trim(), mediaId: p.id, location: { yaw: round(yaw), pitch: round(pitch) } });
-    placing = false; setHint('');
-    markDirty(); drawMarkers(); renderPanel();
-    toast('Hotspot added');
-  }
-  const round = n => Math.round(n * 100) / 100;
-
-  // ---- sections ----
-  function openSection(name) {
-    section = name;
-    $('section').textContent = name;
-    document.querySelectorAll('#menu .item').forEach(b => b.classList.toggle('current', b.dataset.section === name));
-    closeMenu(); closeCarousel();
-    panel.classList.add('open');
-    renderPanel();
-  }
-  $('section').onclick = () => panel.classList.toggle('open');
-
-  function renderPanel() {
-    const panel = $('panel');
-    const p = pano();
-    const body = {
-      'Tour': () => `
-        <h2>Tour</h2>
-        <label>Title</label><input id="f-title" value="${esc(scene.title)}">
-        <label>Description</label><textarea id="f-desc">${esc(scene.description)}</textarea>
-        <div class="row"><label class="btn primary" for="fileIn">Import tours.json</label><label class="btn" for="fileIn">Open scene.json</label><button class="btn" id="newScene2">New scene</button></div>`,
-      'Upload': () => `
-        <h2>Add a panorama</h2>
-        <label>Image URL (equirectangular)</label><input id="f-url" placeholder="https://… or panos/room.jpg">
-        <label>Name</label><input id="f-name" placeholder="Front room">
-        <div class="row"><button class="btn primary" id="addPano">Add panorama</button></div>`,
-      'Panos bin': () => scene.media.length ? scene.media.map((m, i) => `
-        <div class="list-item">
-          <div><strong>${esc(m.title)}</strong><small>${panoHotspots().length && i === current ? panoHotspots().length + ' hotspots' : ''}</small></div>
-          <div class="row" style="margin:0"><button class="btn" data-open="${i}">Open</button><button class="btn" data-del="${i}">Remove</button></div>
-        </div>`).join('') : '<p style="color:var(--ink-dim)">No panoramas yet. Use Upload.</p>',
-      'Publish': () => `
-        <h2>Publish</h2>
-        <p style="color:var(--ink-dim)">Export the scene as scene.json. Pictureal does not upload anything.</p>
-        <div class="row"><button class="btn primary" id="export">Export scene.json</button></div>`,
-      'Orient': () => p ? `
-        <h2>Orient</h2>
-        <p style="color:var(--ink-dim)">Pan and zoom to the view people should see first, then set it.</p>
-        <div class="row"><button class="btn primary" id="setStart">Set start view</button></div>` : emptyNote(),
-      'Hotspots': () => p ? `
-        <h2>Hotspots · ${esc(p.title)}</h2>
-        <p style="color:var(--ink-dim)">${placing ? 'Tap the panorama to place a hotspot.' : 'Add a hotspot, then tap the panorama where it goes.'}</p>
-        <div class="row"><button class="btn primary" id="place">${placing ? 'Cancel' : 'Add hotspot'}</button></div>
-        <div style="margin-top:8px">${panoHotspots().map((o, i) => `
-          <div class="list-item"><div>${i + 1}. ${esc(o.label || 'Hotspot')}<small>yaw ${o.location.yaw}°, pitch ${o.location.pitch}°</small></div>
-          <button class="btn" data-hdel="${o.id}">Remove</button></div>`).join('')}</div>` : emptyNote(),
-      'Validate': () => `<h2>Validate</h2>${findings().map(f => `<div class="finding ${f.bad ? 'bad' : ''}">${esc(f.msg)}</div>`).join('') || '<p>Nothing to fix.</p>'}`,
-    }[section];
-    panel.innerHTML = body ? body() : '';
-    wirePanel();
+  // ---------- validate (same rules as admin2) ----------
+  function validate() {
+    const F = { error: [], warn: [], info: [] };
+    const add = (l, m, s) => F[l].push({ m, s });
+    const bc = {}, ref = {}, links = {};
+    for (const id of ids) {
+      const { sc, desc } = S[id];
+      if (!sc) { add('error', `scene file missing: ${id}`, id); links[id] = []; continue; }
+      links[id] = [];
+      for (const o of sc.objects || []) for (const a of o.actions || [])
+        if (a.type === 'goto') links[id].push({ to: a.scene, yaw: o.location.yaw, v: o.variant });
+      const or = desc && desc.orientation;
+      if (!desc) add('error', `descriptor missing: ${id}`, id);
+      else if (!or || or.bearingOfCenter == null) add('error', `no bearing: ${id}`, id);
+      else { bc[id] = or.bearingOfCenter; ref[id] = or.reference; }
+    }
+    for (const a of ids) for (const l of links[a]) if (!ids.includes(l.to)) add('error', `${a} → ${l.to}: target not in this tour`, a);
+    const refs = [...new Set(Object.values(ref))];
+    if (refs.length > 1) add('error', `mixed bearing references: ${refs.join(', ')}`);
+    const reach = s => { const seen = new Set([s]), st = [s];
+      while (st.length) for (const l of links[st.pop()] || []) if (ids.includes(l.to) && !seen.has(l.to)) { seen.add(l.to); st.push(l.to); }
+      return seen; };
+    const start = ($('start')?.value || '').trim() || ids[0];
+    if (!ids.includes(start)) add('error', `start scene not in tour: ${start}`);
+    else { const r = reach(start);
+      for (const id of ids) { if (!r.has(id)) add('error', `unreachable from start: ${id}`, id);
+        else if (!reach(id).has(start)) add('error', `dead end (no way back): ${id}`, id); } }
+    const first = {}; let oneWay = 0, checked = 0;
+    for (const a of ids) for (const l of links[a]) if (!first[a + '|' + l.to]) first[a + '|' + l.to] = l;
+    for (const k in first) { const [a, b] = k.split('|'); if (ids.includes(b) && !first[b + '|' + a]) oneWay++; }
+    for (const a of ids) for (const b of ids) {
+      if (!(a < b)) continue;
+      const x = first[a + '|' + b], y = first[b + '|' + a];
+      if (!x || !y || bc[a] == null || bc[b] == null || x.v === 'stairs' || y.v === 'stairs') continue;
+      checked++;
+      const r = wrap(bc[b] - bc[a] - wrap(x.yaw - y.yaw - 180));
+      const lim = (x.v === 'door' || y.v === 'door' || x.v === 'room' || y.v === 'room') ? 45 : 15;
+      if (Math.abs(r) > 150) add('error', `${a} ↔ ${b}: ${r.toFixed(0)}° residual, bearing probably flipped`, a);
+      else if (Math.abs(r) > lim) add('warn', `${a} ↔ ${b}: ${r.toFixed(1)}° (limit ${lim}°)`, a);
+    }
+    add('info', `${Object.keys(bc).length}/${ids.length} with a bearing · ${checked} pairs checked · ${oneWay} one-way links`);
+    lastFindings = F;
+    renderFindings();
+    renderList();
   }
 
-  function emptyNote() { return '<h2>' + section + '</h2><p style="color:var(--ink-dim)">Add a panorama in Upload first.</p>'; }
-  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-
-  function wirePanel() {
-    const t = $('f-title'); if (t) t.oninput = () => { scene.title = t.value; markDirty(); };
-    const d = $('f-desc');  if (d) d.oninput = () => { scene.description = d.value; markDirty(); };
-    const add = $('addPano');
-    if (add) add.onclick = () => {
-      const url = $('f-url').value.trim();
-      if (!url) return setHint('Enter an image URL first');
-      const title = $('f-name').value.trim() || 'Panorama ' + (scene.media.length + 1);
-      const id = 'pano.' + Date.now().toString(36);
-      scene.media.push({ id, type: 'panorama', title, src: url });
-      markDirty(); toast('Panorama added');
-      showPano(scene.media.length - 1).then(() => openSection('Panos bin'));
-    };
-    document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { showPano(+b.dataset.open); openSection('Hotspots'); });
-    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => removePano(+b.dataset.del));
-    const exp = $('export'); if (exp) exp.onclick = exportScene;
-    const ns2 = $('newScene2'); if (ns2) ns2.onclick = () => $('newScene').click();
-    const ss = $('setStart'); if (ss) ss.onclick = () => {
-      if (!viewer) return setHint('Viewer is not running');
-      const pos = viewer.getPosition();
-      pano().startView = { yaw: round(wrap(deg(pos.yaw))), pitch: round(deg(pos.pitch)) };
-      markDirty(); toast('Start view set');
-    };
-    const pl = $('place'); if (pl) pl.onclick = () => { placing = !placing; setHint(placing ? 'Tap the panorama to place a hotspot' : ''); renderPanel(); };
-    document.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => {
-      scene.objects = scene.objects.filter(o => o.id !== b.dataset.hdel);
-      markDirty(); drawMarkers(); renderPanel();
-    });
-  }
-
-  function removePano(i) {
-    const m = scene.media[i];
-    if (!confirm('Remove "' + m.title + '" and its hotspots?')) return;
-    scene.objects = scene.objects.filter(o => o.mediaId !== m.id);
-    scene.media.splice(i, 1);
-    markDirty();
-    if (!scene.media.length) { current = 0; markers?.clearMarkers(); $('empty').style.display = 'grid'; renderThumbs(); renderPanel(); return; }
-    showPano(Math.min(current, scene.media.length - 1));
-  }
-
-  function findings() {
-    const out = [];
-    if (!scene.title.trim()) out.push({ bad: true, msg: 'The tour needs a title.' });
-    if (!scene.media.length) out.push({ bad: true, msg: 'Add at least one panorama.' });
-    scene.media.forEach(m => {
-      if (!panoHotspotsFor(m.id).length) out.push({ msg: m.title + ' has no hotspots yet.' });
-      if (!m.startView) out.push({ msg: m.title + ' has no start view. Orient sets one.' });
-    });
-    scene.objects.forEach(o => {
-      if (!scene.media.find(m => m.id === o.mediaId)) out.push({ bad: true, msg: 'A hotspot points at a missing panorama.' });
-      if (!o.label) out.push({ msg: 'A hotspot has no name.' });
-    });
-    if (!out.length) out.push({ msg: 'Everything checks out.' });
-    return out;
-  }
-  const panoHotspotsFor = id => scene.objects.filter(o => o.mediaId === id);
-
-  // ---- carousel ----
-  function renderThumbs() {
-    const box = $('thumbs');
+  function renderFindings() {
+    const box = $('findings'); if (!box) return;
     box.innerHTML = '';
-    scene.media.forEach((m, i) => {
+    for (const [lvl, name] of [['error', 'Errors'], ['warn', 'Warnings'], ['info', 'Info']]) {
+      const F = lastFindings[lvl];
+      const h = document.createElement('h3'); h.className = lvl === 'error' ? 'err' : lvl === 'warn' ? 'warn' : ''; h.textContent = `${name} (${F.length})`; box.appendChild(h);
+      if (!F.length) { const p = document.createElement('div'); p.className = 'ok'; p.textContent = 'none'; box.appendChild(p); }
+      for (const f of F) {
+        const d = document.createElement('div'); d.className = 'finding'; d.textContent = f.m;
+        if (f.s) d.onclick = () => { openSection('Hotspots'); open(f.s); };
+        box.appendChild(d);
+      }
+    }
+  }
+
+  // ---------- lists ----------
+  function renderList() {
+    const el = $('tlist');
+    if (el) {
+      el.innerHTML = '';
+      for (const id of ids) {
+        const b = S[id].desc && S[id].desc.orientation && S[id].desc.orientation.bearingOfCenter;
+        const row = document.createElement('div'); row.className = 'item';
+        const name = document.createElement('div'); name.className = 'name';
+        name.innerHTML = (dirty.has(id) || dirtyScenes.has(id) ? '● ' : '') + esc(nameOf(id)) + `<small>${esc(short(id))}</small>`;
+        const tag = document.createElement('span'); tag.className = 'tag' + (b == null ? ' none' : '');
+        tag.textContent = b == null ? 'no bearing' : b.toFixed(0) + '°';
+        row.append(name, tag); row.onclick = () => open(id); el.appendChild(row);
+      }
+    }
+  }
+  function renderThumbs() {
+    const box = $('thumbs'); box.innerHTML = '';
+    ids.forEach(id => {
       const b = document.createElement('button');
-      b.className = 'thumb' + (i === current ? ' current' : '');
-      b.innerHTML = `<div class="img" style="background-image:url('${m.src.replace(/'/g, '%27')}')"></div><span>${esc(m.title)}</span>`;
-      b.onclick = () => { showPano(i); closeCarousel(); };
+      b.className = 'thumb' + (id === cur ? ' current' : '');
+      const url = S[id].desc && S[id].desc.representations && S[id].desc.representations[0] && S[id].desc.representations[0].url;
+      b.innerHTML = `<div class="img" style="${url ? `background-image:url('${url}')` : ''}"></div><span>${esc(nameOf(id))}</span>`;
+      b.onclick = () => { open(id); closeCarousel(); };
       box.appendChild(b);
     });
   }
 
-  // ---- sheets ----
+  // ---------- arrival, open, orientation (same rules as admin2) ----------
+  function arrivalYaw(src, o, dst) {
+    if (o.arrival && o.arrival.yaw != null) return o.arrival.yaw;
+    if (o.variant === 'stairs') {
+      const back = ((S[dst].sc && S[dst].sc.objects) || []).find(x => (x.actions || []).some(a => a.type === 'goto' && a.scene === src));
+      return back ? wrap(back.location.yaw + 180) : 0;
+    }
+    const a = S[src].desc && S[src].desc.orientation, b = S[dst].desc && S[dst].desc.orientation;
+    if (a && b && a.bearingOfCenter != null && b.bearingOfCenter != null && a.reference === b.reference && a.reference !== 'unknown')
+      return wrap(a.bearingOfCenter + o.location.yaw - b.bearingOfCenter);
+    return 0;
+  }
+
+  function open(id, yaw) {
+    cur = id; picked = null; movingIdx = null;
+    if (arrivalFor && id !== arrivalFor.target) arrivalFor = null;
+    renderList(); renderThumbs(); renderPanel();
+    const d = S[id] && S[id].desc;
+    if (!d || d.coverage !== 'full') { setHint(d ? 'partial pano: use orient-viewer.html' : 'descriptor missing', true); drawHotspots(); return; }
+    if (!viewer) { setHint('viewer is not running', true); return; }
+    viewer.setPanorama(d.representations[0].url, yaw != null ? { position: { yaw: yaw + 'deg', pitch: '0deg' } } : undefined);
+    drawHotspots();
+  }
+
+  function apply() {
+    const b = parseFloat($('bearing').value);
+    if (!S[cur] || !S[cur].desc) return status('open a pano first', true);
+    if (!picked) return status('click the panorama on your landmark first', true);
+    if (isNaN(b)) return status('enter the bearing of that spot (or press N/E/S/W)', true);
+    const center = norm(b - picked.yaw);
+    S[cur].desc.orientation = { bearingOfCenter: +center.toFixed(1), reference: $('ref').value, source: $('src').value, confidence: 'measured' };
+    dirty.add(cur); updateSaveDot();
+    status(`${nameOf(cur)}: center set to ${center.toFixed(1)}° (not saved yet)`);
+    open(cur); validate();
+  }
+
+  // ---------- hotspots (same data and rules as admin2) ----------
+  const hs = () => ((S[cur] && S[cur].sc && S[cur].sc.objects) || []).map((o, i) => ({ o, i })).filter(x => (x.o.actions || []).some(a => a.type === 'goto'));
+
+  function drawHotspots() {
+    if (!viewer || !markers) return;
+    const list = hs().map(({ o, i }) => ({ id: 'h' + i, position: { yaw: o.location.yaw + 'deg', pitch: o.location.pitch + 'deg' },
+      html: markerHTML(o.variant), size: { width: 32, height: 32 },
+      tooltip: nameOf((o.actions.find(a => a.type === 'goto') || {}).scene) }));
+    const run = () => { try { markers.setMarkers(list); } catch (e) { console.error('markers failed', e); status('markers failed: ' + e.message, true); } };
+    if (viewerReady) run(); else pendingDraw = run;
+  }
+
+  function touchScene() {
+    dirtyScenes.add(cur); updateSaveDot(); drawHotspots(); renderHotspotList(); validate();
+    status(`${nameOf(cur)}: hotspots changed (not saved yet)`);
+  }
+
+  function renderHotspotList() {
+    const box = $('hslist'); if (!box) return;
+    box.innerHTML = '';
+    for (const { o, i } of hs()) {
+      const g = o.actions.find(a => a.type === 'goto');
+      const row = document.createElement('div'); row.className = 'item';
+      const name = document.createElement('div'); name.className = 'name';
+      name.innerHTML = `→ ${esc(nameOf(g.scene))}<small>${esc(o.variant || 'none')} · ${o.location.yaw.toFixed(0)}° · ${o.arrival ? 'arrival set' : 'no arrival'}</small>`;
+      const btns = document.createElement('div'); btns.style.display = 'flex'; btns.style.gap = '6px'; btns.style.flexWrap = 'wrap';
+      const mv = document.createElement('button'); mv.className = 'btn'; mv.textContent = movingIdx === i ? 'click pano…' : 'Move';
+      mv.onclick = () => { movingIdx = movingIdx === i ? null : i; renderHotspotList(); status(movingIdx === i ? 'click the panorama to move this hotspot' : ''); };
+      const ar = document.createElement('button'); ar.className = 'btn'; ar.textContent = o.arrival ? 'Arrival ✓' : 'Arrival';
+      ar.onclick = () => { arrivalFor = { src: cur, idx: i, target: g.scene }; open(g.scene); status(`tap the direction you should face on arrival in ${nameOf(g.scene)}`); };
+      const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Delete';
+      del.onclick = () => { S[cur].sc.objects.splice(i, 1); movingIdx = null; touchScene(); };
+      btns.append(mv, ar);
+      if (o.arrival) { const cl = document.createElement('button'); cl.className = 'btn'; cl.textContent = '✕'; cl.title = 'Clear arrival'; cl.onclick = () => { delete o.arrival; touchScene(); }; btns.append(cl); }
+      btns.append(del);
+      row.append(name, btns); box.appendChild(row);
+    }
+  }
+
+  function addHotspot() {
+    if (!S[cur] || !S[cur].sc) return status('open a pano first', true);
+    if (!picked) return status('click the panorama where the hotspot goes', true);
+    const t = $('hstarget').value; if (!t) return status('no target scene', true);
+    const objs = S[cur].sc.objects = S[cur].sc.objects || [];
+    let id = 'to-' + t, n = 1; while (objs.some(o => o.id === id)) id = `to-${t}-${++n}`;
+    objs.push({ id, label: (S[t].sc && S[t].sc.title) || t, type: 'portal', variant: $('hsvariant').value,
+      location: { yaw: +picked.yaw.toFixed(1), pitch: +picked.pitch.toFixed(1) }, actions: [{ type: 'goto', scene: t }] });
+    picked = null; updatePickedText();
+    touchScene();
+  }
+
+  function updatePickedText() {
+    const el = $('picked'); if (el) el.textContent = picked ? `picked yaw ${picked.yaw.toFixed(1)}°, pitch ${picked.pitch.toFixed(1)}°` : 'click the panorama to pick a spot';
+  }
+
+  // ---------- save: GitHub contents API, same as admin2 ----------
+  async function save() {
+    if (!TOKEN) return status('paste a token in the Tour section first (kept in memory only)', true);
+    const base = `https://api.github.com/repos/${repoOf()}/contents/`;
+    const H = { Authorization: 'token ' + TOKEN, Accept: 'application/vnd.github+json' };
+    const put = async (path, obj, msg) => {
+      const g = await fetch(base + path, { headers: H });
+      if (!g.ok) throw new Error('read ' + g.status + (g.status === 401 || g.status === 403 ? ' (token rejected)' : ''));
+      const sha = (await g.json()).sha;
+      const p = await fetch(base + path, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, content: b64(JSON.stringify(obj, null, 2)), sha, branch: 'main' }) });
+      if (!p.ok) throw new Error((await p.json()).message || p.status);
+    };
+    const jobs = [...[...dirty].map(id => ['d', id]), ...[...dirtyScenes].map(id => ['s', id])];
+    let done = 0;
+    for (const [k, id] of jobs) {
+      try {
+        if (k === 'd') { await put(S[id].path, S[id].desc, `Set orientation: ${id}`); dirty.delete(id); }
+        else { await put(`scenes/${id}.json`, S[id].sc, `Edit hotspots: ${id}`); dirtyScenes.delete(id); }
+        done++; status(`saved ${done}…`);
+      } catch (e) { status(`${id}: save failed: ${e.message}`, true); renderList(); updateSaveDot(); return; }
+    }
+    renderList(); updateSaveDot();
+    status(`saved ${done} file(s) to GitHub`);
+  }
+
+  // ---------- publish: same as admin2, through publish-snapshot.js ----------
+  const apiOf = p => `https://api.github.com/repos/${repoOf()}/contents/${p}`;
+  const ghH = () => ({ Authorization: 'token ' + TOKEN, Accept: 'application/vnd.github+json' });
+  const readSaved = p => fetch(`https://raw.githubusercontent.com/${repoOf()}/main/${p}?cb=${Date.now()}`, { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); });
+  function pubMsg(m, bad) { const el = $('pubstatus'); if (el) { el.textContent = m; el.style.color = bad ? 'var(--bad)' : 'var(--ink-dim)'; } status(m, bad); }
+
+  async function shaOf(path) {
+    const r = await fetch(apiOf(path), { headers: ghH() });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`read ${path}: ${r.status}`);
+    return (await r.json()).sha;
+  }
+
+  async function publishTour() {
+    if (!tour) return pubMsg('load a tour first', true);
+    if (!TOKEN) return pubMsg('paste a token in the Tour section first', true);
+    if (dirty.size || dirtyScenes.size) return pubMsg('save your changes first; publish reads saved state', true);
+    pubMsg('checking saved state…');
+    try {
+      const r = await buildSnapshot(tour, readSaved);
+      if (!r.ok) return pubMsg(`blocked by ${r.errors.length} error(s): ` + r.errors.map(e => e.msg).join(' | '), true);
+      const content = b64(JSON.stringify(r.snapshot, null, 2));
+      for (const path of r.paths) {
+        const sha = await shaOf(path);
+        const body = { message: `Publish ${tour}`, content, branch: 'main' };
+        if (sha) body.sha = sha;
+        const p = await fetch(apiOf(path), { method: 'PUT', headers: { ...ghH(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!p.ok) throw new Error((await p.json()).message || p.status);
+      }
+      pubMsg(`published: ${r.paths.join(', ')}` + (r.warnings.length ? ` (${r.warnings.length} warning(s))` : ''));
+    } catch (e) { pubMsg('publish failed: ' + e.message, true); }
+  }
+
+  async function unpublishTour() {
+    if (!tour) return pubMsg('load a tour first', true);
+    if (!TOKEN) return pubMsg('paste a token in the Tour section first', true);
+    if (!confirm(`Unpublish "${tour}"? Its live URL stops working immediately.`)) return;
+    try {
+      for (const path of publishPaths(tour)) {
+        const sha = await shaOf(path);
+        if (!sha) continue;
+        const d = await fetch(apiOf(path), { method: 'DELETE', headers: { ...ghH(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Unpublish ${tour}`, sha, branch: 'main' }) });
+        if (!d.ok) throw new Error((await d.json()).message || d.status);
+      }
+      pubMsg(`unpublished: ${publishPaths(tour).join(', ')}`);
+    } catch (e) { pubMsg('unpublish failed: ' + e.message, true); }
+  }
+
+  // ---------- sections and panel ----------
   const menu = $('menu'), carousel = $('carousel'), panel = $('panel');
   const openMenu = () => { menu.classList.add('open'); closeCarousel(); };
   const closeMenu = () => menu.classList.remove('open');
-  const openCarousel = () => { if (!scene.media.length) return setHint('No panoramas yet'); carousel.classList.add('open'); closeMenu(); };
+  const openCarousel = () => { if (!ids.length) return setHint('Load a tour first', true); carousel.classList.add('open'); closeMenu(); };
   const closeCarousel = () => carousel.classList.remove('open');
+
+  function openSection(name) {
+    if (name) section = name;
+    $('section').textContent = section;
+    menu.querySelectorAll('.mi').forEach(b => b.classList.toggle('current', b.dataset.section === section));
+    closeMenu(); closeCarousel();
+    if (name) panel.classList.add('open');
+    renderPanel();
+  }
+
+  function renderPanel() {
+    if (!panel.classList.contains('open')) return;
+    const panes = {
+      'Tour': () => `
+        <h2>Tour</h2>
+        <label>Tour id</label>
+        <div class="row" style="margin-top:0"><input id="tourField" type="text" value="${esc(tour || $('tourIn')?.value || 'my-tour')}" style="flex:1"><button class="btn primary" id="loadTour">Load</button></div>
+        <label>Repo</label>
+        <div class="row" style="margin-top:0"><input id="owner" type="text" value="${esc(ownerVal())}" style="flex:1"><input id="repo" type="text" value="${esc(repoVal())}" style="flex:1"></div>
+        <label>Read from</label>
+        <select id="source"><option value="github" ${sourceVal() === 'github' ? 'selected' : ''}>read from GitHub</option><option value="local" ${sourceVal() === 'local' ? 'selected' : ''}>read from this server</option></select>
+        <label>Token (saving and publishing only; kept in memory)</label>
+        <input id="token" type="password" value="${esc(TOKEN)}" placeholder="only needed to save">
+        <h3>Scenes</h3>
+        <div id="tlist"></div>`,
+      'Upload': () => `
+        <h2>Upload</h2>
+        <p class="dim">admin2 has no upload. Scenes come from the tour's files in the repo (tours/, scenes/, descriptors/). Add a scene there, then load the tour.</p>`,
+      'Panos bin': () => `
+        <h2>Panos bin</h2>
+        <p class="dim">${ids.length} scenes in ${esc(tour || 'no tour loaded')}. Tap one to open it.</p>
+        <div id="tlist"></div>`,
+      'Publish': () => `
+        <h2>Publish</h2>
+        <p class="dim">Publishes saved state only. Writes published/v2/ for this tour.</p>
+        <div class="row"><button class="btn primary" id="pubbtn">Publish tour</button><button class="btn" id="unpubbtn">Unpublish</button></div>
+        <div id="pubstatus" class="dim" style="margin-top:8px"></div>`,
+      'Orient': () => cur ? `
+        <h2>Orient · ${esc(nameOf(cur))}</h2>
+        <p class="dim">${S[cur].desc && S[cur].desc.orientation ? `center ${S[cur].desc.orientation.bearingOfCenter}° (${esc(S[cur].desc.orientation.reference)}, ${esc(S[cur].desc.orientation.source)})` : 'no bearing yet'}</p>
+        <label>Clicked spot: bearing (0–360°)</label>
+        <input id="bearing" type="number" step="0.1" min="0" max="360">
+        <div class="row"><button class="btn" data-b="0">N</button><button class="btn" data-b="90">E</button><button class="btn" data-b="180">S</button><button class="btn" data-b="270">W</button></div>
+        <label>Reference</label>
+        <select id="ref"><option value="true">true north (map)</option><option value="magnetic">magnetic (compass)</option></select>
+        <label>Source</label>
+        <select id="src"><option value="manual-landmark">map / landmark</option><option value="manual-compass">compass on site</option></select>
+        <div class="row"><button class="btn primary" id="apply">Apply</button></div>
+        <div id="picked" class="dim" style="margin-top:8px"></div>` : '<h2>Orient</h2><p class="dim">Open a scene first.</p>',
+      'Hotspots': () => cur ? `
+        <h2>Hotspots · ${esc(nameOf(cur))}</h2>
+        <label class="row" style="margin-top:0"><input type="checkbox" id="hophs" ${hopOn ? 'checked' : ''}> tap a marker to hop to its pano</label>
+        <h3>Existing</h3>
+        <div id="hslist"></div>
+        <h3>Add</h3>
+        <div class="dim">Click the panorama where the hotspot goes, then choose a target and type.</div>
+        <div id="picked" class="dim" style="margin-top:6px"></div>
+        <label>Target scene</label>
+        <select id="hstarget">${ids.filter(i => i !== cur).map(i => `<option value="${esc(i)}">${esc(nameOf(i))}</option>`).join('')}</select>
+        <label>Type</label>
+        <select id="hsvariant"><option>door</option><option>stairs</option><option>ground</option><option>room</option></select>
+        <div class="row"><button class="btn primary" id="hsadd">Add hotspot</button></div>` : '<h2>Hotspots</h2><p class="dim">Open a scene first.</p>',
+      'Validate': () => `
+        <h2>Validate</h2>
+        <label>Start scene (reachability)</label>
+        <input id="start" type="text" placeholder="blank = first in tour" value="${esc($('start')?.value || '')}">
+        <div id="findings"></div>`,
+    };
+    panel.innerHTML = panes[section] ? panes[section]() : '';
+    wirePanel();
+    renderList(); renderHotspotList(); renderFindings(); updatePickedText();
+  }
+
+  function wirePanel() {
+    const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+    on('loadTour', () => { const t = ($('tourField')?.value || '').trim(); if (t) loadTour(t); });
+    if ($('owner')) $('owner').oninput = () => { self.__owner = $('owner').value.trim(); };
+    if ($('repo')) $('repo').oninput = () => { self.__repo = $('repo').value.trim(); };
+    if ($('source')) $('source').onchange = () => { self.__src = $('source').value; };
+    if ($('token')) $('token').oninput = () => { TOKEN = $('token').value.trim(); };
+    on('pubbtn', publishTour); on('unpubbtn', unpublishTour);
+    on('apply', apply);
+    if ($('start')) $('start').onchange = validate;
+    document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { $('bearing').value = b.dataset.b; });
+    if ($('hophs')) $('hophs').onchange = () => { hopOn = $('hophs').checked; };
+    on('hsadd', addHotspot);
+  }
+
+  // ---------- menu, carousel, gestures ----------
+  menu.querySelectorAll('.mi').forEach(b => b.onclick = () => openSection(b.dataset.section));
+  $('panos-handle').onclick = () => carousel.classList.contains('open') ? closeCarousel() : openCarousel();
+  $('prev').onclick = () => { const i = ids.indexOf(cur); if (i > 0) open(ids[i - 1]); };
+  $('next').onclick = () => { const i = ids.indexOf(cur); if (i >= 0 && i < ids.length - 1) open(ids[i + 1]); };
+  $('hide').onclick = () => { $('phone').classList.add('ui-hidden'); closeMenu(); closeCarousel(); panel.classList.remove('open'); };
+  $('show').onclick = () => $('phone').classList.remove('ui-hidden');
+  $('save').onclick = save;
+  $('loadBtn').onclick = () => { const t = $('tourIn').value.trim(); if (t) loadTour(t); };
+  $('section').onclick = () => { panel.classList.toggle('open'); renderPanel(); };
 
   function watchSwipe(el, onSwipe) {
     let y0 = null;
     el.addEventListener('pointerdown', e => { y0 = e.clientY; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointerup', e => {
-      if (y0 === null) return;
-      const dy = e.clientY - y0; y0 = null;
-      if (Math.abs(dy) > 40) onSwipe(dy);
-    });
+    el.addEventListener('pointerup', e => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 40) onSwipe(dy); });
     el.addEventListener('pointercancel', () => { y0 = null; });
   }
   watchSwipe($('stripTop'), dy => { if (dy > 0) openMenu(); });
@@ -465,119 +672,32 @@
   carousel.addEventListener('pointerdown', e => { c0 = e.clientY; });
   carousel.addEventListener('pointerup', e => { if (c0 !== null && e.clientY - c0 > 40) closeCarousel(); c0 = null; });
 
-  menu.querySelectorAll('.item').forEach(b => b.onclick = () => openSection(b.dataset.section));
-  $('panos-handle').onclick = () => carousel.classList.contains('open') ? closeCarousel() : openCarousel();
-  $('prev').onclick = () => scene.media.length && showPano(current - 1);
-  $('next').onclick = () => scene.media.length && showPano(current + 1);
-
-  $('hide').onclick = () => { $('phone').classList.add('ui-hidden'); closeMenu(); closeCarousel(); panel.classList.remove('open'); };
-  $('show').onclick = () => { $('phone').classList.remove('ui-hidden'); renderPanel(); };
-
-  // ---- save, draft, export ----
-  function markDirty() { dirty = true; $('save').classList.remove('clean'); }
-  $('save').classList.add('clean');
-  $('save').onclick = () => {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(scene));
-    dirty = false; $('save').classList.add('clean');
-    toast('Draft saved on this device');
-  };
-  function exportScene() {
-    const blob = new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (scene.title || 'scene').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
-
-  // ---- import an existing Pictureality tours.json ----
-  async function importTours(data, opts = {}) {
-    if (!data.tours.length) return setHint('This tours.json has no tours');
-    let tour = null, root = '';
-    if (opts.auto) {
-      const wanted = new URLSearchParams(location.search).get('tour');
-      tour = data.tours.find(t => t.id === wanted) || data.tours[0];
-      root = new URL('.', location.href).href;
-    } else {
-      tour = data.tours[0];
-      if (data.tours.length > 1) {
-        const names = data.tours.map((t, i) => (i + 1) + '. ' + (t.name || t.id)).join('\n');
-        const pick = parseInt(prompt('Which tour?\n' + names, '1'), 10);
-        tour = data.tours[(pick || 1) - 1] || data.tours[0];
-      }
-      const base = (prompt('Base URL where the panorama images live', 'https://stevodee.github.io/Pictureality/') || '').trim();
-      if (!base) return setHint('Import cancelled');
-      root = base.endsWith('/') ? base : base + '/';
-    }
-    scene = {
-      title: tour.name || tour.id || 'Imported tour',
-      description: '',
-      media: (tour.panoramas || []).map(p => ({
-        id: p.id, type: 'panorama', title: p.title || p.id,
-        src: root + p.file,
-        links: p.links || [],          // kept as-is for now; converted to hotspots in a later step
-      })),
-      objects: [],
-    };
-    current = 0;
-    dirty = !opts.auto; $('save').classList[dirty ? 'remove' : 'add']('clean');
-    renderThumbs(); renderPanel();
-    if (scene.media.length) await showPano(0); else $('empty').style.display = 'grid';
-    if (!opts.auto) toast('Imported ' + scene.media.length + ' panoramas');
-  }
-
-  async function autoLoadTours() {
-    try {
-      const r = await fetch(new URL('tours.json', location.href), { cache: 'no-store' });
-      if (!r.ok) return false;
-      const data = await r.json();
-      if (!Array.isArray(data.tours)) return false;
-      await importTours(data, { auto: true });
-      return true;
-    } catch (e) {
-      return false; // not present, or opened from file:// where fetch is blocked
-    }
-  }
-
-  // ---- open / new ----
-  $('newScene').onclick = () => { scene = blankScene(); current = 0; renderThumbs(); renderPanel(); $('empty').style.display = 'grid'; markDirty(); };
-  $('fileIn').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const data = JSON.parse(await f.text());
-      if (Array.isArray(data.tours)) { await importTours(data); return; }
-      scene = { title: data.title || 'Untitled tour', description: data.description || '', media: data.media || [], objects: data.objects || [] };
-      current = 0; dirty = false; $('save').classList.add('clean');
-      renderThumbs(); renderPanel();
-      if (scene.media.length) await showPano(0); else $('empty').style.display = 'grid';
-      toast('Scene opened');
-    } catch (err) { setHint('That file is not a valid scene.json'); }
-  };
-
-  // ---- gesture strips ----
-  function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1300);
-  }
-  function setHint(msg) {
-    const h = $('hint'); h.textContent = msg; h.classList.toggle('show', !!msg);
-    if (msg) { clearTimeout(setHint._t); setHint._t = setTimeout(() => h.classList.remove('show'), 2200); }
-  }
-
-  // ---- viewer (created last, so gesture and button handlers are always bound) ----
-  let viewer = null, markers = null;
+  // ---------- viewer: created last so every handler above is already bound ----------
   try {
-    viewer = new Viewer({
-      container: $('viewer'),
-      navbar: ['zoom', 'fullscreen'],
-      defaultZoomLvl: 30,
-      plugins: [[MarkersPlugin, {}]],
-    });
+    viewer = new Viewer({ container: $('viewer'), navbar: ['zoom', 'fullscreen'], defaultZoomLvl: 30, plugins: [[MarkersPlugin, {}]] });
     markers = viewer.getPlugin(MarkersPlugin);
-    viewer.addEventListener('ready', () => { viewerReady = true; drawMarkers(); });
-    viewer.addEventListener('click', ({ data }) => {
-      if (!placing) return;
-      placeHotspot(wrap(deg(data.yaw)), deg(data.pitch));
+    viewer.addEventListener('ready', () => { viewerReady = true; if (pendingDraw) pendingDraw(); }, { once: true });
+    markers.addEventListener('select-marker', ({ marker }) => {
+      if (!hopOn || movingIdx != null || arrivalFor) return;
+      const o = S[cur].sc && S[cur].sc.objects[+marker.id.slice(1)];
+      const g = o && (o.actions || []).find(a => a.type === 'goto');
+      if (g && S[g.scene]) open(g.scene, arrivalYaw(cur, o, g.scene));
+    });
+    viewer.addEventListener('click', e => {
+      picked = { yaw: wrap(deg(e.data.yaw)), pitch: deg(e.data.pitch) };
+      if (arrivalFor) {
+        const { src, idx } = arrivalFor; arrivalFor = null;
+        const o = S[src].sc.objects[idx]; const tgt = cur;
+        o.arrival = { yaw: +picked.yaw.toFixed(1) }; dirtyScenes.add(src); updateSaveDot();
+        open(src); validate();
+        status(`arrival set for ${nameOf(src)} → ${nameOf(tgt)}: face yaw ${o.arrival.yaw}° (not saved yet)`);
+        return;
+      }
+      updatePickedText();
+      if (movingIdx != null && S[cur].sc && S[cur].sc.objects[movingIdx]) {
+        S[cur].sc.objects[movingIdx].location = { yaw: +picked.yaw.toFixed(1), pitch: +picked.pitch.toFixed(1) };
+        movingIdx = null; touchScene();
+      }
     });
     viewer.addEventListener('position-updated', ({ position }) => {
       const h = Math.round((wrap(deg(position.yaw)) + 360) % 360);
@@ -586,20 +706,15 @@
     });
   } catch (e) {
     console.error('Viewer failed to start', e);
-    setTimeout(() => setHint('Viewer failed to start: ' + e.message), 300);
+    setTimeout(() => setHint('Viewer failed to start: ' + e.message, true), 300);
   }
 
-  // startup: load tours.json from this folder if present, otherwise restore the saved draft
-  (async () => {
-    const loaded = await autoLoadTours();
-    if (!loaded) {
-      const saved = localStorage.getItem(DRAFT_KEY);
-      if (saved) { try { scene = JSON.parse(saved); } catch (e) { /* ignore a bad draft */ } }
-      renderThumbs();
-      if (scene.media.length) showPano(0);
-    }
-    openSection(section);
-  })();
+  // ---------- startup: ?t= loads a tour directly, as in admin2 ----------
+  const q = new URLSearchParams(location.search).get('t');
+  updateSaveDot();
+  openSection('Tour');
+  if (q) { $('tourIn').value = q; loadTour(q); }
+  else $('empty').classList.add('show');
 </script>
 </body>
 </html>
