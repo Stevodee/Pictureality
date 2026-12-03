@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three.js VR test: Quest + iPhone fallback</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 15px system-ui, sans-serif; color: #eee; }
+  #ui { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 10;
+    display: flex; flex-direction: column; gap: 8px; }
+  #ui button { height: 48px; border-radius: 10px; border: 1px solid #c9a05a; background: #c9a05a; color: #1b1608; font-weight: 600; }
+  #ui button[hidden] { display: none; }
+  #status { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; background: rgba(0,0,0,.6);
+    padding: 6px 10px; border-radius: 8px; font: 13px/1.4 ui-monospace, monospace; pointer-events: none; }
+  /* WebXR's own button (from VRButton) sits at the bottom; keep it above our UI */
+  #ui ~ button { z-index: 11; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="status">starting…</div>
+<div id="ui">
+  <button id="enterMobile" hidden>Enter Mobile VR (side-by-side)</button>
+  <button id="lookAround" hidden>Look around (phone as window)</button>
+</div>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { VRButton } from 'three/addons/webxr/VRButton.js';
+
+  // ---------- test pano: set this to a real equirectangular image ----------
+  const PANO_URL = new URLSearchParams(location.search).get('pano')
+    || 'https://raw.githubusercontent.com/Stevodee/Pictureality/main/panos/img_3785.jpg';
+
+  const statusEl = document.getElementById('status');
+  const say = m => { statusEl.textContent = m; console.log(m); };
+
+  // ---------- renderer, scene, pano ----------
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1100);
+  camera.position.set(0, 0, 0);      // the viewer stands at the center of the sphere
+
+  const geo = new THREE.SphereGeometry(500, 96, 64);
+  geo.scale(-1, 1, 1);               // view the inside without mirroring
+  const mat = new THREE.MeshBasicMaterial({ color: 0x222222 });
+  const sphere = new THREE.Mesh(geo, mat);
+  scene.add(sphere);
+  new THREE.TextureLoader().load(PANO_URL,
+    t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; say('pano loaded'); },
+    undefined,
+    () => say('pano failed to load: ' + PANO_URL));
+
+  addEventListener('resize', () => {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  // ---------- phone orientation (same math as Three.js DeviceOrientationControls) ----------
+  // Written out here so there is no file to copy from an old release.
+  const zee = new THREE.Vector3(0, 0, 1);
+  const euler = new THREE.Euler();
+  const q0 = new THREE.Quaternion();
+  const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // camera looks out of the back of the phone
+  const orientQ = new THREE.Quaternion();
+  let deviceQ = null;                  // latest orientation from the sensors
+  let alpha = 0, beta = 0, gamma = 0;
+
+  function onOrientation(e) {
+    if (e.alpha == null) return;
+    alpha = THREE.MathUtils.degToRad(e.alpha);
+    beta = THREE.MathUtils.degToRad(e.beta);
+    gamma = THREE.MathUtils.degToRad(e.gamma);
+    const screenAngle = THREE.MathUtils.degToRad(screen.orientation ? screen.orientation.angle : (window.orientation || 0));
+    euler.set(beta, alpha, -gamma, 'YXZ');
+    deviceQ = new THREE.Quaternion().setFromEuler(euler);
+    deviceQ.multiply(q1);
+    deviceQ.multiply(q0.setFromAxisAngle(zee, -screenAngle));
+  }
+
+  // ---------- Quest path: native WebXR ----------
+  async function questSupported() {
+    try { return !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr')); }
+    catch (e) { return false; }
+  }
+
+  // ---------- iPhone path: sensors, then side-by-side stereo ----------
+  let mode = 'none';                   // 'none' | 'magic' | 'stereo'
+  const IPD = 0.064;                   // metres between the eyes
+  const camL = new THREE.PerspectiveCamera(), camR = new THREE.PerspectiveCamera();
+
+  async function startSensors() {
+    // iOS 13+: the sensor permission must be requested from a tap.
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== 'granted') { say('motion permission was not granted'); return false; }
+    }
+    addEventListener('deviceorientation', onOrientation, true);
+    // Landscape lock works only in some browsers; on iPhone Safari, rotate the phone yourself.
+    try { await screen.orientation.lock('landscape'); } catch (e) { say('rotate the phone to landscape'); }
+    return true;
+  }
+
+  function startMode(name) {
+    mode = name;
+    document.getElementById('enterMobile').hidden = true;
+    document.getElementById('lookAround').hidden = true;
+    say(name === 'stereo' ? 'side-by-side mode' : 'phone-as-window mode');
+  }
+
+  document.getElementById('enterMobile').onclick = async () => {
+    if (await startSensors()) startMode('stereo');
+  };
+  document.getElementById('lookAround').onclick = async () => {
+    if (await startSensors()) startMode('magic');
+  };
+
+  // ---------- render loop: one loop that handles both modes ----------
+  function renderStereo() {
+    const w = innerWidth, h = innerHeight;
+    if (deviceQ) camera.quaternion.copy(deviceQ);
+    camera.updateMatrixWorld();
+    const offset = new THREE.Vector3(IPD / 2, 0, 0).applyQuaternion(camera.quaternion);
+    // left eye
+    camL.copy(camera); camL.position.copy(offset).negate(); camL.aspect = (w / 2) / h; camL.updateProjectionMatrix();
+    camR.copy(camera); camR.position.copy(offset);           camR.aspect = (w / 2) / h; camR.updateProjectionMatrix();
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, w / 2, h); renderer.setScissor(0, 0, w / 2, h);
+    renderer.render(scene, camL);
+    renderer.setViewport(w / 2, 0, w / 2, h); renderer.setScissor(w / 2, 0, w / 2, h);
+    renderer.render(scene, camR);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, h);
+  }
+
+  function renderMagic() {
+    if (deviceQ) camera.quaternion.copy(deviceQ);
+    renderer.render(scene, camera);
+  }
+
+  renderer.setAnimationLoop(() => {
+    if (renderer.xr.isPresenting) { renderer.render(scene, camera); return; }   // Quest: WebXR drives the camera
+    if (mode === 'stereo') renderStereo();
+    else if (mode === 'magic') renderMagic();
+    else renderer.render(scene, camera);
+  });
+
+  // ---------- route on load ----------
+  (async () => {
+    if (await questSupported()) {
+      renderer.xr.enabled = true;
+      document.body.appendChild(VRButton.createButton(renderer));
+      say('Quest / WebXR available: use the VR button');
+    } else {
+      say('no WebXR: iPhone / phone fallback');
+      document.getElementById('enterMobile').hidden = false;
+      document.getElementById('lookAround').hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>
