@@ -81,8 +81,9 @@
   #bottombar { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); height: 50px;
     display: flex; gap: 8px; z-index: 12; }
   #bottombar .btn { height: 50px; }
-  #bottombar .prev, #bottombar .next { flex: 0 0 76px; }
-  #panos-handle { flex: 1; }
+  #bottombar .prev, #bottombar .next { flex: 0 0 40px; padding: 0; min-width: 0; }
+  #bottombar .ic { flex: 0 0 36px; padding: 0; min-width: 0; }
+  #zoom { flex: 1 1 auto; min-width: 48px; accent-color: var(--brass); }
 
   #panel { position: absolute; left: 12px; right: 12px; top: calc(78px + var(--safe-top)); bottom: calc(80px + var(--safe-bottom));
     background: var(--chrome); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow: auto; z-index: 12;
@@ -130,6 +131,8 @@
 
   /* hotspot markers: same SVG icons as admin2 */
   .hs { width: 32px; height: 32px; border-radius: 50%; background: var(--brass); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .hs.fade { opacity: 0; transition: opacity 800ms ease; }
+  .hs.fade.in { opacity: 1; }
   .hs svg { width: 100%; height: 100%; padding: 6px; box-sizing: border-box; fill: none; stroke: #1a1206; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   #msg { position: absolute; top: calc(120px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 12;
@@ -196,9 +199,13 @@
   <div id="hint"></div>
 
   <div id="bottombar" class="chrome">
-    <button class="btn prev" id="prev">◀ Prev</button>
-    <button class="btn" id="panos-handle">▲ Panos</button>
-    <button class="btn next" id="next">Next ▶</button>
+    <button class="btn prev" id="prev" title="Previous pano" aria-label="Previous pano">◀</button>
+    <button class="btn ic" id="zout" title="Zoom out" aria-label="Zoom out">−</button>
+    <input id="zoom" type="range" min="0" max="100" value="0" aria-label="Zoom">
+    <button class="btn ic" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+    <button class="btn ic" id="fs" title="Full screen" aria-label="Full screen">⛶</button>
+    <button class="btn ic" id="panos-handle" title="Panos" aria-label="Panos">▲</button>
+    <button class="btn next" id="next" title="Next pano" aria-label="Next pano">▶</button>
   </div>
 
   <div id="menu">
@@ -245,7 +252,8 @@
     ground: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="4"/><ellipse cx="12" cy="14" rx="3" ry="1.5" fill="#1a1206" stroke="none"/></svg>',
     room: '<svg viewBox="0 0 24 24"><path d="M9 20H4V5h16v15h-5"/><circle cx="12" cy="12" r="1.6" fill="#1a1206" stroke="none"/></svg>',
   };
-  const markerHTML = v => `<div class="hs">${ICONS[v] || ICONS.door}</div>`;
+  const XFADE = 800;                    // ms: pano crossfade and marker fade, kept equal
+  const markerHTML = (v, mid) => `<div class="hs fade" data-mid="${mid}">${ICONS[v] || ICONS.door}</div>`;
 
   // ---------- state (same shape as admin2) ----------
   let TOKEN = '';                       // session only, never stored
@@ -421,14 +429,18 @@
   }
 
   function open(id, yaw) {
+    const hop = cur !== null && cur !== id;
     cur = id; picked = null; movingIdx = null;
     if (arrivalFor && id !== arrivalFor.target) arrivalFor = null;
     renderList(); renderThumbs(); renderPanel(); setLabel();
     const d = S[id] && S[id].desc;
-    if (!d || d.coverage !== 'full') { setHint(d ? 'partial pano: use orient-viewer.html' : 'descriptor missing', true); drawHotspots(); return; }
+    if (!d || d.coverage !== 'full') { setHint(d ? 'partial pano: use orient-viewer.html' : 'descriptor missing', true); drawHotspots(hop); return; }
     if (!viewer) { setHint('viewer is not running', true); return; }
-    viewer.setPanorama(d.representations[0].url, yaw != null ? { position: { yaw: yaw + 'deg', pitch: '0deg' } } : undefined);
-    drawHotspots();
+    // Set the arrival view instantly, before the swap, so the new pano fades in already facing it.
+    if (yaw != null) viewer.rotate({ yaw: yaw + 'deg', pitch: '0deg' });
+    if (viewerReady) viewer.setPanorama(d.representations[0].url, { transition: XFADE });
+    else viewer.setPanorama(d.representations[0].url);
+    drawHotspots(hop);
   }
 
   function apply() {
@@ -446,12 +458,30 @@
   // ---------- hotspots (same data and rules as admin2) ----------
   const hs = () => ((S[cur] && S[cur].sc && S[cur].sc.objects) || []).map((o, i) => ({ o, i })).filter(x => (x.o.actions || []).some(a => a.type === 'goto'));
 
-  function drawHotspots() {
+  let liveMarkers = [], markerRun = 0;
+  function drawHotspots(hop = false) {
     if (!viewer || !markers) return;
-    const list = hs().map(({ o, i }) => ({ id: 'h' + i, position: { yaw: o.location.yaw + 'deg', pitch: o.location.pitch + 'deg' },
-      html: markerHTML(o.variant), size: { width: 32, height: 32 },
-      tooltip: nameOf((o.actions.find(a => a.type === 'goto') || {}).scene) }));
-    const run = () => { try { markers.setMarkers(list); } catch (e) { console.error('markers failed', e); status('markers failed: ' + e.message, true); } };
+    const run = () => {
+      const old = liveMarkers, mine = ++markerRun;
+      liveMarkers = [];
+      try {
+        hs().forEach(({ o, i }) => {
+          const id = `m${mine}_${i}`;
+          liveMarkers.push(id);
+          markers.addMarker({ id, position: { yaw: o.location.yaw + 'deg', pitch: o.location.pitch + 'deg' },
+            html: markerHTML(o.variant, id), size: { width: 32, height: 32 },
+            tooltip: nameOf((o.actions.find(a => a.type === 'goto') || {}).scene) });
+        });
+      } catch (e) { console.error('markers failed', e); status('markers failed: ' + e.message, true); }
+      const fadeOut = () => old.forEach(id => { const el = document.querySelector(`.hs[data-mid="${id}"]`); if (el) el.classList.remove('in'); });
+      const remove = () => old.forEach(id => { try { markers.removeMarker(id); } catch (e) { /* already gone */ } });
+      const fadeIn = () => liveMarkers.forEach(id => { const el = document.querySelector(`.hs[data-mid="${id}"]`); if (el) el.classList.add('in'); });
+      if (hop) {
+        fadeOut(); setTimeout(remove, XFADE); setTimeout(fadeIn, 60);
+      } else {
+        remove(); setTimeout(fadeIn, 60);
+      }
+    };
     if (viewerReady) run(); else pendingDraw = run;
   }
 
@@ -707,7 +737,7 @@
 
   // ---------- viewer: created last so every handler above is already bound ----------
   try {
-    viewer = new Viewer({ container: $('viewer'), navbar: ['zoom', 'fullscreen'], defaultZoomLvl: 30, plugins: [[MarkersPlugin, {}]] });
+    viewer = new Viewer({ container: $('viewer'), navbar: false, defaultZoomLvl: 30, plugins: [[MarkersPlugin, {}]] });
     markers = viewer.getPlugin(MarkersPlugin);
     viewer.addEventListener('ready', () => { viewerReady = true; if (pendingDraw) pendingDraw(); }, { once: true });
     markers.addEventListener('select-marker', ({ marker }) => {
@@ -732,6 +762,11 @@
         movingIdx = null; touchScene();
       }
     });
+    $('zin').onclick = () => viewer.zoomIn();
+    $('zout').onclick = () => viewer.zoomOut();
+    $('zoom').oninput = () => viewer.zoom(+$('zoom').value);
+    $('fs').onclick = () => viewer.toggleFullscreen();
+    viewer.addEventListener('zoom-updated', ({ zoomLevel }) => { $('zoom').value = Math.round(zoomLevel); });
     viewer.addEventListener('position-updated', ({ position }) => {
       const h = Math.round((wrap(deg(position.yaw)) + 360) % 360);
       $('needle').style.transform = `translate(-50%, -100%) rotate(${h}deg)`;
