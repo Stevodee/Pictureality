@@ -343,13 +343,28 @@
     });
   }
 
+  // ---- loading progress + stuck warning -------------------------------------------
+  let lastStep = 'starting';
+  function setLoading(step) {
+    lastStep = step;
+    document.querySelector('#loading span').textContent = step.toUpperCase() + '…';
+    console.log('loading:', step);
+  }
+
   // ---- boot -------------------------------------------------------------------
   async function boot() {
+    setTimeout(() => {
+      if (!$('loading').classList.contains('hidden')) {
+        showError(`<b>Still loading after 25 seconds.</b><br>Stuck at: ${lastStep}`);
+      }
+    }, 25000);
+    setLoading('checking browser');
     const unsupported = unsupportedReason();
     if (unsupported) return showError(`<b>This device can't show this tour.</b><br>${unsupported}`);
     if (!tourId) return showError('<b>No tour specified.</b><br>Use <code>?tour=&lt;id&gt;</code>, e.g. <code>?tour=gibson-house</code>.');
 
     try {
+      setLoading('fetching tour');
       const r = await fetch(`${PUBLISH_DIR}/${encodeURIComponent(tourId)}.json`, { cache: 'no-store' });
       if (r.status === 404) return showError('<b>This tour isn\'t published.</b><br>The link may be wrong, or the tour was unpublished.');
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -369,8 +384,10 @@
       }
     }
 
+    setLoading('preparing first panorama');
     const first = order[0];
     markers = null;
+    setLoading('downloading panorama');
     viewer = new Viewer({
       container: $('viewer'),
       panorama: await resolveImage(first),
@@ -382,6 +399,7 @@
       plugins: [[MarkersPlugin, {}]],
     });
     markers = viewer.getPlugin(MarkersPlugin);
+    setLoading('setting up scene');
     markers.addEventListener('select-marker', ({ marker }) => {
       const ob = marker.data;
       const g = (ob.actions || []).find(a => a.type === 'goto');
