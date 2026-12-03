@@ -332,7 +332,7 @@
   // viewer.renderer.scene / camera / __renderLoop are not in PSV's public typings
   // (pinned to @photo-sphere-viewer/core 5.7.1).
   let xrReady = false, xrMarkers = [], xrDiscs = [], xrControllers = [], xrHovered = null, xrSceneId = null;
-  let xrRaycaster = null;
+  let xrRaycaster = null, loopErrorShown = false;
   const xrThree = () => viewer.renderer.renderer;
 
   // One canvas per hotspot: amber disc with the same icon as the flat view, plus the label below.
@@ -450,8 +450,13 @@
       setXRMarkersVisible(true);
       three.setAnimationLoop(() => {
         // PSV's fades run on window.requestAnimationFrame, which pauses in XR.
-        if (viewer.renderer.mesh.material.opacity < 1) viewer.adapter.setTextureOpacity(viewer.renderer.mesh, 1);
-        updateHover();
+        try {
+          if (viewer.renderer.mesh.material.opacity < 1) viewer.adapter.setTextureOpacity(viewer.renderer.mesh, 1);
+          updateHover();
+        } catch (e) {
+          // An error here would stop every frame and leave the headset black, so log it and keep drawing.
+          if (!loopErrorShown) { loopErrorShown = true; console.error('XR loop error:', e); showError(`<b>XR hover error.</b><br>${e.message}`); }
+        }
         three.render(viewer.renderer.scene, viewer.renderer.camera);
       });
     });
