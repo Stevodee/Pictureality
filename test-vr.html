@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partial pano VR test</title>
+<!-- A-Frame pinned, same policy as the other dependencies -->
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+<style>
+  #msg {
+    position: fixed; top: 10px; left: 10px; z-index: 10; color: #fff;
+    background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 6px;
+    font: 13px/1.4 ui-monospace, monospace; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="msg">loading…</div>
+
+<a-scene id="scene" background="color: #000" vr-mode-ui="enabled: true">
+  <a-entity id="cam" camera look-controls position="0 1.6 0"></a-entity>
+</a-scene>
+
+<script type="module">
+  // Usage: test-vr.html?d=img_3785   (defaults to img_3785)
+  // Needs only: descriptors/<slug>.json and tiles/<slug>/base.jpg
+  const slug = new URLSearchParams(location.search).get('d') || 'img_3785';
+  const msg = document.getElementById('msg');
+  const scene = document.getElementById('scene');
+
+  try {
+    const desc = await (await fetch(`descriptors/${slug}.json`)).json();
+    const t = desc.tiles;
+
+    // Angular size of the strip, from the virtual-sphere geometry in the descriptor.
+    const dpp = 360 / t.width;
+    const sweep = t.stripInGrid.width * dpp;
+    const vsweep = t.stripInGrid.height * dpp;
+
+    const o = desc.orientation || {};
+    const bc = (o.bearingOfCenter != null) ? o.bearingOfCenter : (desc.panoData.poseHeading || 0);
+
+    // World convention: north = -Z, east = +X. Rotating the wrapper by -bearing
+    // (clockwise seen from above) points the strip's center at its compass bearing.
+    const wrap = document.createElement('a-entity');
+    wrap.setAttribute('position', '0 1.6 0');
+    // Test knob: &offset=180 adds degrees to the strip's rotation.
+    const off = parseFloat(new URLSearchParams(location.search).get('offset') || '0') || 0;
+    wrap.setAttribute('rotation', `0 ${off - bc} 0`);
+
+    // Strip centered on -Z before rotation: phi 270° is straight ahead.
+    const sphere = document.createElement('a-entity');
+    sphere.setAttribute('geometry', {
+      primitive: 'sphere',
+      radius: 10,
+      segmentsWidth: 96,
+      segmentsHeight: 48,
+      phiStart: 270 - sweep / 2,
+      phiLength: sweep,
+      thetaStart: 90 - vsweep / 2,
+      thetaLength: vsweep,
+    });
+    sphere.setAttribute('material', { src: t.base.url, side: 'back', shader: 'flat' });
+    // View the inside without mirroring (checked against the PSV viewer).
+    sphere.setAttribute('scale', '-1 1 1');
+    wrap.appendChild(sphere);
+    scene.appendChild(wrap);
+
+    // N / E / S / W markers in the world frame, to check the orientation by eye.
+    // Badges are drawn on a canvas, so no font download is needed. Black rim for
+    // light backgrounds, white ring for dark ones, colored disc, outlined letter.
+    function badge(label, color) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const g = c.getContext('2d');
+      const disc = (r, fill) => { g.beginPath(); g.arc(128, 128, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+      disc(120, '#000');
+      disc(110, '#fff');
+      disc(96, color);
+      g.font = 'bold 130px sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.lineWidth = 12;
+      g.strokeStyle = '#000';
+      g.strokeText(label, 128, 138);
+      g.fillStyle = '#fff';
+      g.fillText(label, 128, 138);
+      return c.toDataURL();
+    }
+
+    [['N', 0, '#d9534f'], ['E', 90, '#f0ad4e'], ['S', 180, '#5cb85c'], ['W', 270, '#5bc0de']]
+      .forEach(([label, b, color]) => {
+        const r = 8, rad = b * Math.PI / 180;
+        const m = document.createElement('a-entity');
+        m.setAttribute('geometry', { primitive: 'plane', width: 1, height: 1 });
+        m.setAttribute('material', { src: badge(label, color), shader: 'flat', transparent: true, side: 'double' });
+        // Numbers, not a string: float noise like -4.9e-16 can break A-Frame's string parsing.
+        m.setAttribute('position', { x: +(r * Math.sin(rad)).toFixed(3), y: 3, z: +(-r * Math.cos(rad)).toFixed(3) });
+        // Face the viewer at the origin ourselves. look-at wasn't turning these:
+        // N/S showed reversed depending on side, and E/W were edge-on (invisible).
+        const px = r * Math.sin(rad), pz = -r * Math.cos(rad);
+        m.setAttribute('rotation', { x: 0, y: Math.atan2(-px, -pz) * 180 / Math.PI, z: 0 });
+        m.addEventListener('loaded', () => console.log('marker', label, m.object3D.position.toArray()));
+        scene.appendChild(m);
+      });
+
+    msg.textContent =
+      `${slug}: sweep ${sweep.toFixed(0)}° x ${vsweep.toFixed(0)}°, ` +
+      `center bearing ${bc.toFixed(1)}° (${o.reference || '?'}, ${o.source || '?'})`;
+
+    // Live readout: which compass bearing is the camera facing, and which
+    // bearings does the photo cover? (Letters sit on a ring around you at
+    // fixed bearings; the photo only covers part of that ring.)
+    const norm = d => ((d % 360) + 360) % 360;
+    const base = msg.textContent;
+    const cam = document.getElementById('cam');
+    const v = new AFRAME.THREE.Vector3();
+    setInterval(() => {
+      const c = cam.getObject3D('camera');
+      if (!c) return;
+      c.getWorldDirection(v);
+      const brg = norm(Math.atan2(v.x, -v.z) * 180 / Math.PI);
+      const pitch = Math.asin(Math.max(-1, Math.min(1, v.y))) * 180 / Math.PI;
+      const rel = [['N', 0], ['E', 90], ['S', 180], ['W', 270]]
+        .map(([n, b]) => { const d = ((b - brg + 540) % 360) - 180; return `${n} ${d > 0 ? '+' : ''}${d.toFixed(0)}°`; })
+        .join('  ');
+      msg.innerHTML = base +
+        `<br>you are facing ${brg.toFixed(0)}° (pitch ${pitch.toFixed(0)}°)` +
+        `<br>letters, relative to where you face: ${rel}` +
+        `<br>photo covers ${norm(bc - off - sweep / 2).toFixed(0)}° to ${norm(bc - off + sweep / 2).toFixed(0)}°` +
+        (off ? ` (offset ${off}°)` : '');
+    }, 150);
+  } catch (e) {
+    msg.textContent = 'failed: ' + e.message;
+  }
+</script>
+</body>
+</html>
