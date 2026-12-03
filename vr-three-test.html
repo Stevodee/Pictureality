@@ -33,9 +33,10 @@
   import * as THREE from 'three';
   import { VRButton } from 'three/addons/webxr/VRButton.js';
 
-  // ---------- test pano: set this to a real equirectangular image ----------
-  const PANO_URL = new URLSearchParams(location.search).get('pano')
-    || 'https://raw.githubusercontent.com/Stevodee/Pictureality/main/panos/img_3785.jpg';
+  // ---------- test pano: full 360 equirectangular (2:1) ----------
+  // Usage: vr-three-test.html?pano=<url or relative path to a 2:1 image>
+  const params = new URLSearchParams(location.search);
+  const url = params.get('pano') || 'panos/Bedroom1_Gibsonhouse.jpg';
 
   const statusEl = document.getElementById('status');
   const say = m => { statusEl.textContent = m; console.log(m); };
@@ -48,17 +49,27 @@
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1100);
-  camera.position.set(0, 0, 0);      // the viewer stands at the center of the sphere
+  camera.position.set(0, 0, 0);      // the viewer stands at the centre of the sphere
 
-  const geo = new THREE.SphereGeometry(500, 96, 64);
-  geo.scale(-1, 1, 1);               // view the inside without mirroring
-  const mat = new THREE.MeshBasicMaterial({ color: 0x222222 });
-  const sphere = new THREE.Mesh(geo, mat);
-  scene.add(sphere);
-  new THREE.TextureLoader().load(PANO_URL,
-    t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; say('pano loaded'); },
+  const R = 500;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x222222, side: THREE.BackSide });
+  const g = new THREE.SphereGeometry(R, 96, 64);
+  g.scale(-1, 1, 1);                 // view the inside without mirroring
+  const pano = new THREE.Mesh(g, mat);
+  pano.rotation.y = Math.PI / 2;     // image centre faces straight ahead (-Z)
+  scene.add(pano);
+
+  say('loading pano: ' + url);
+  new THREE.TextureLoader().load(url,
+    t => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      mat.map = t;
+      mat.color.set(0xffffff);
+      mat.needsUpdate = true;
+      say('pano loaded');
+    },
     undefined,
-    () => say('pano failed to load: ' + PANO_URL));
+    () => say('pano image failed to load: ' + url));
 
   addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight);
