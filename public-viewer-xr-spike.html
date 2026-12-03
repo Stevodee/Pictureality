@@ -84,6 +84,7 @@
 <script type="module">
   import { Viewer } from '@photo-sphere-viewer/core';
   import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+  import * as THREE from 'three';
   import { VRButton } from 'three/addons/webxr/VRButton.js';
 
   const $ = id => document.getElementById(id);
@@ -330,10 +331,26 @@
   function setupXR() {
     const three = viewer.renderer.renderer;
     three.xr.enabled = true;
+    // DIAGNOSTIC: a red cube 2 m ahead, 1.4 m up. Visible in both flat and XR.
+    const probe = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+    probe.position.set(0, 1.4, -2);
+    viewer.renderer.addObject(probe);
     document.body.appendChild(VRButton.createButton(three));
+    const panoState = () => {
+      const m = viewer.renderer.mesh, mat = m.material;
+      return { visible: m.visible, opacity: mat.opacity, transparent: mat.transparent,
+               hasMap: !!mat.map, mapImage: mat.map && mat.map.image ? (mat.map.image.width + 'x' + mat.map.image.height) : null,
+               meshInScene: viewer.renderer.scene.children.includes(m) || viewer.renderer.scene.getObjectById(m.id) != null };
+    };
     three.xr.addEventListener('sessionstart', () => {
       stopMotion();
-      three.setAnimationLoop(() => three.render(viewer.renderer.scene, viewer.renderer.camera));
+      viewer.adapter.setTextureOpacity(viewer.renderer.mesh, 1);
+      console.log('DIAG session start', JSON.stringify(panoState()));
+      let frames = 0;
+      three.setAnimationLoop(() => {
+        three.render(viewer.renderer.scene, viewer.renderer.camera);
+        if (++frames % 90 === 1) console.log('DIAG frame', frames, JSON.stringify(panoState()), 'camPos', viewer.renderer.camera.position.toArray().map(v => v.toFixed(2)).join(','));
+      });
       console.log('XR: session started');
     });
     three.xr.addEventListener('sessionend', () => {
@@ -407,7 +424,7 @@
     });
 
     setupGestures();
-    setupXR();
+    viewer.addEventListener('ready', setupXR, { once: true });
     readoutLoop();
     $('title-name').textContent = snap.scenes[first].title;
     current = first;
