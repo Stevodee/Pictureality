@@ -56,7 +56,7 @@
   const g = new THREE.SphereGeometry(R, 96, 64);
   g.scale(-1, 1, 1);                 // view the inside without mirroring
   const pano = new THREE.Mesh(g, mat);
-  pano.rotation.y = Math.PI / 2;     // image centre faces straight ahead (-Z)
+  pano.rotation.y = -Math.PI / 2;    // image centre faces straight ahead (-Z)
   scene.add(pano);
 
   say('loading pano: ' + url);
@@ -136,6 +136,17 @@
     if (await startSensors()) startMode('magic');
   };
 
+  // ---------- desktop: drag to look (for testing without a phone) ----------
+  let yaw = 0, pitch = 0, dragging = false, lx = 0, ly = 0;
+  renderer.domElement.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  addEventListener('pointerup', () => { dragging = false; });
+  addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.005;
+    pitch = THREE.MathUtils.clamp(pitch - (e.clientY - ly) * 0.005, -1.4, 1.4);
+    lx = e.clientX; ly = e.clientY;
+  });
+
   // ---------- render loop: one loop that handles both modes ----------
   function renderStereo() {
     const w = innerWidth, h = innerHeight;
@@ -163,7 +174,10 @@
     if (renderer.xr.isPresenting) { renderer.render(scene, camera); return; }   // Quest: WebXR drives the camera
     if (mode === 'stereo') renderStereo();
     else if (mode === 'magic') renderMagic();
-    else renderer.render(scene, camera);
+    else {
+      camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+      renderer.render(scene, camera);
+    }
   });
 
   // ---------- route on load ----------
