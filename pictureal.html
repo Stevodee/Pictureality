@@ -428,6 +428,18 @@
     return 0;
   }
 
+  // Fade the whole viewer out, swap with no built-in transition (the built-in one
+  // animates the camera, which is the spin), then fade back in on the arrival view.
+  async function swapTo(url, opts) {
+    const el = $('viewer');
+    el.style.transition = `opacity ${XFADE / 2}ms ease`;
+    el.style.opacity = '0';
+    await new Promise(r => setTimeout(r, XFADE / 2));
+    try { await viewer.setPanorama(url, opts); }
+    catch (e) { setHint('panorama failed: ' + (e.message || e), true); }
+    el.style.opacity = '1';
+  }
+
   function open(id, yaw) {
     const hop = cur !== null && cur !== id;
     cur = id; picked = null; movingIdx = null;
@@ -439,8 +451,8 @@
     // Arrival yaw goes into the NEW pano's load options, so the old pano never rotates.
     const opts = {};
     if (yaw != null) opts.position = { yaw: yaw + 'deg', pitch: '0deg' };
-    if (viewerReady) opts.transition = XFADE;
-    viewer.setPanorama(d.representations[0].url, opts);
+    if (viewerReady) swapTo(d.representations[0].url, opts);
+    else viewer.setPanorama(d.representations[0].url, opts);
     drawHotspots(hop);
   }
 
