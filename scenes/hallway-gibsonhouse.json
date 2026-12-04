@@ -45,10 +45,10 @@
       "id": "to-landing-gibsonhouse",
       "label": "Landing Gibsonhouse",
       "type": "portal",
-      "variant": "door",
+      "variant": "ground",
       "location": {
-        "yaw": 151.2,
-        "pitch": -13.5
+        "yaw": 150.1,
+        "pitch": -13.4
       },
       "actions": [
         {
@@ -61,10 +61,10 @@
       "id": "to-bedroom5-gibsonhouse",
       "label": "Bedroom5 Gibsonhouse",
       "type": "portal",
-      "variant": "door",
+      "variant": "room",
       "location": {
-        "yaw": -118.3,
-        "pitch": 4.7
+        "yaw": -119.8,
+        "pitch": 5.3
       },
       "actions": [
         {
@@ -77,10 +77,10 @@
       "id": "to-bedroom4-gibsonhouse",
       "label": "Bedroom4 Gibsonhouse",
       "type": "portal",
-      "variant": "door",
+      "variant": "room",
       "location": {
-        "yaw": -28.3,
-        "pitch": -0.2
+        "yaw": -31.9,
+        "pitch": 5.2
       },
       "actions": [
         {
@@ -93,10 +93,10 @@
       "id": "to-bedroom3-gibsonhouse",
       "label": "Bedroom3 Gibsonhouse",
       "type": "portal",
-      "variant": "door",
+      "variant": "room",
       "location": {
-        "yaw": 44.1,
-        "pitch": 0.5
+        "yaw": 45,
+        "pitch": 8.1
       },
       "actions": [
         {
