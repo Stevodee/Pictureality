@@ -341,7 +341,6 @@
   function canvasTexture(w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
     draw(c.getContext('2d'), w, h);
     tex.needsUpdate = true;
     return tex;
@@ -351,13 +350,19 @@
   function iconTexture(ob) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
     const g = c.getContext('2d');
     g.fillStyle = '#1a1206'; g.font = 'bold 180px -apple-system, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(String(ob.variant || '?').charAt(0).toUpperCase(), 128, 140);   // fallback until the icon loads
-    const svg = (ICONS[ob.variant] || ICONS.door).replace('<svg viewBox',
-      '<svg width="256" height="256" fill="none" stroke="#1a1206" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox');
+    // Standalone SVG images need an xmlns and explicit size and stroke, so build them properly.
+    const doc = new DOMParser().parseFromString(ICONS[ob.variant] || ICONS.door, 'image/svg+xml');
+    const svgEl = doc.documentElement;
+    svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    svgEl.setAttribute('width', '256'); svgEl.setAttribute('height', '256');
+    if (!svgEl.getAttribute('fill')) svgEl.setAttribute('fill', 'none');
+    svgEl.setAttribute('stroke', '#1a1206'); svgEl.setAttribute('stroke-width', '2.2');
+    svgEl.setAttribute('stroke-linecap', 'round'); svgEl.setAttribute('stroke-linejoin', 'round');
+    const svg = new XMLSerializer().serializeToString(svgEl);
     const img = new Image();
     img.onload = () => { g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256); tex.needsUpdate = true; };
     img.onerror = () => console.warn('XR marker icon failed to load:', ob.variant);
@@ -518,9 +523,10 @@
   function swapPanoramaInXR(url) {
     return new Promise((resolve, reject) => {
       new THREE.TextureLoader().load(url, t => {
-        t.colorSpace = THREE.SRGBColorSpace;
         const m = viewer.renderer.mesh;
+        const old = m.material.map;
         m.material.map = t;
+        if (old && old !== t) old.dispose();
         m.material.color.set(0xffffff);
         m.material.opacity = 1;
         m.material.transparent = false;
