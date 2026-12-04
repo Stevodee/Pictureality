@@ -195,7 +195,8 @@
     if (seq !== navSeq) return;
     try {
       if (xrThree().xr.isPresenting) {
-        await swapPanoramaInXR(url);      // PSV's fade never finishes inside the headset
+        xrHopped = true;
+        await loadXRPano(url);            // PSV's fade never finishes inside the headset
       } else {
         await viewer.setPanorama(url, { position: { yaw: `${yaw}deg`, pitch: '0deg' } });
       }
@@ -341,33 +342,33 @@
   function canvasTexture(w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
     draw(c.getContext('2d'), w, h);
     tex.needsUpdate = true;
     return tex;
   }
 
-  // The flat view's icon, drawn on a transparent canvas and placed over the amber disc.
+  // The five marker icons, drawn with canvas shapes that match the flat view's SVG geometry.
+  function drawIcon(g, variant) {
+    g.save();
+    g.setTransform(8, 0, 0, 8, 32, 32);          // 24-unit icon grid into the 256 px canvas
+    g.strokeStyle = '#1a1206'; g.fillStyle = '#1a1206';
+    g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round';
+    const path = pts => { g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+    const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+    switch (variant) {
+      case 'stairs': path([[4, 20], [8, 20], [8, 16], [12, 16], [12, 12], [16, 12], [16, 8], [20, 8]]); break;
+      case 'info':   dot(12, 7, 1.4); path([[12, 11], [12, 18]]); break;
+      case 'ground': g.beginPath(); g.ellipse(12, 14, 8, 4, 0, 0, Math.PI * 2); g.stroke();
+                     g.beginPath(); g.ellipse(12, 14, 3, 1.5, 0, 0, Math.PI * 2); g.fill(); break;
+      case 'room':   path([[9, 20], [4, 20], [4, 5], [20, 5], [20, 20], [15, 20]]); dot(12, 12, 1.6); break;
+      default:       path([[7, 21], [7, 4], [17, 4], [17, 21]]); path([[5, 21], [19, 21]]); dot(14.5, 12.5, 1.2);  // door
+    }
+    g.restore();
+  }
+
   function iconTexture(ob) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const tex = new THREE.CanvasTexture(c);
-    const g = c.getContext('2d');
-    g.fillStyle = '#1a1206'; g.font = 'bold 180px -apple-system, sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(ob.variant || '?').charAt(0).toUpperCase(), 128, 140);   // fallback until the icon loads
-    // Standalone SVG images need an xmlns and explicit size and stroke, so build them properly.
-    const doc = new DOMParser().parseFromString(ICONS[ob.variant] || ICONS.door, 'image/svg+xml');
-    const svgEl = doc.documentElement;
-    svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    svgEl.setAttribute('width', '256'); svgEl.setAttribute('height', '256');
-    if (!svgEl.getAttribute('fill')) svgEl.setAttribute('fill', 'none');
-    svgEl.setAttribute('stroke', '#1a1206'); svgEl.setAttribute('stroke-width', '2.2');
-    svgEl.setAttribute('stroke-linecap', 'round'); svgEl.setAttribute('stroke-linejoin', 'round');
-    const svg = new XMLSerializer().serializeToString(svgEl);
-    const img = new Image();
-    img.onload = () => { g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256); tex.needsUpdate = true; };
-    img.onerror = () => console.warn('XR marker icon failed to load:', ob.variant);
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    return tex;
+    return canvasTexture(256, 256, (g) => drawIcon(g, ob.variant));
   }
 
   // Label text, drawn large enough to read in the headset.
@@ -491,26 +492,30 @@
       xrControllers.push(c);
     }
 
-    three.xr.addEventListener('sessionstart', () => {
+    three.xr.addEventListener('sessionstart', async () => {
       stopMotion();
-      viewer.adapter.setTextureOpacity(viewer.renderer.mesh, 1);
-      setXRMarkersVisible(true);
+      viewer.renderer.mesh.visible = false;               // PSV's sphere is replaced in the headset
+      three.outputColorSpace = THREE.SRGBColorSpace;      // same output as the working test page
+      ensureXRPano().visible = true;
       three.setAnimationLoop(() => {
-        // PSV's fades run on window.requestAnimationFrame, which pauses in XR.
-        try {
-          if (viewer.renderer.mesh.material.opacity < 1) viewer.adapter.setTextureOpacity(viewer.renderer.mesh, 1);
-          updateHover();
-        } catch (e) {
+        try { updateHover(); } catch (e) {
           // An error here would stop every frame and leave the headset black, so log it and keep drawing.
           if (!loopErrorShown) { loopErrorShown = true; console.error('XR loop error:', e); showError(`<b>XR hover error.</b><br>${e.message}`); }
         }
         three.render(viewer.renderer.scene, viewer.renderer.camera);
       });
+      setXRMarkersVisible(true);
+      const u = await resolveImage(current);
+      if (u !== xrCurrentUrl) await loadXRPano(u);
     });
     three.xr.addEventListener('sessionend', () => {
       setXRMarkersVisible(false);
-      if (xrSwappedUrl) { const u = xrSwappedUrl; xrSwappedUrl = null; viewer.setPanorama(u).catch(() => {}); }
+      if (xrPano) xrPano.visible = false;
+      viewer.renderer.mesh.visible = true;
+      three.outputColorSpace = THREE.LinearSRGBColorSpace;   // PSV renders in linear
       three.setAnimationLoop(t => viewer.renderer.__renderLoop(t));
+      // If the scene changed in the headset, bring PSV's flat view up to date.
+      if (xrHopped && xrCurrentUrl) { xrHopped = false; viewer.setPanorama(xrCurrentUrl).catch(() => {}); }
       viewer.needsUpdate();
     });
 
@@ -518,20 +523,32 @@
     buildXRMarkers(current);
   }
 
-  let xrSwappedUrl = null;
-  // Puts a new panorama on PSV's current sphere. Used only inside XR.
-  function swapPanoramaInXR(url) {
+  // In the headset we show our own sphere, built the same way as the working test page.
+  // PSV's sphere stays hidden until the session ends.
+  let xrPano = null, xrCurrentUrl = null, xrHopped = false;
+  function ensureXRPano() {
+    if (xrPano) return xrPano;
+    const R = viewer.renderer.camera.far / 2;             // camera.far = 2 * sphere radius
+    const geo = new THREE.SphereGeometry(R, 96, 64);
+    geo.scale(-1, 1, 1);                                  // view the inside without mirroring
+    xrPano = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x222222, side: THREE.FrontSide }));
+    xrPano.rotation.y = Math.PI / 2;                      // PSV yaw 0 faces +Z, matching the markers
+    xrPano.visible = false;
+    viewer.renderer.addObject(xrPano);
+    return xrPano;
+  }
+
+  function loadXRPano(url) {
     return new Promise((resolve, reject) => {
       new THREE.TextureLoader().load(url, t => {
-        const m = viewer.renderer.mesh;
+        t.colorSpace = THREE.SRGBColorSpace;
+        const m = ensureXRPano();
         const old = m.material.map;
         m.material.map = t;
-        if (old && old !== t) old.dispose();
         m.material.color.set(0xffffff);
-        m.material.opacity = 1;
-        m.material.transparent = false;
         m.material.needsUpdate = true;
-        xrSwappedUrl = url;
+        if (old) old.dispose();
+        xrCurrentUrl = url;
         resolve();
       }, undefined, () => reject(new Error('panorama image failed to load')));
     });
