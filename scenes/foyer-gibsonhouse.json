@@ -16,7 +16,7 @@
       "variant": "door",
       "location": {
         "yaw": 84.2,
-        "pitch": 6.0
+        "pitch": 6
       },
       "actions": [
         {
@@ -26,28 +26,12 @@
       ]
     },
     {
-      "id": "to-office-gibsonhouse",
-      "label": "Office Gibsonhouse",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 1.2,
-        "pitch": 9.1
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "office-gibsonhouse"
-        }
-      ]
-    },
-    {
       "id": "to-landing-gibsonhouse",
       "label": "Landing Gibsonhouse",
       "type": "portal",
       "variant": "stairs",
       "location": {
-        "yaw": 111.0,
+        "yaw": 111,
         "pitch": 21.2
       },
       "actions": [
@@ -70,6 +54,22 @@
         {
           "type": "goto",
           "scene": "living3-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-office-gibsonhouse",
+      "label": "Office Gibsonhouse",
+      "type": "portal",
+      "variant": "room",
+      "location": {
+        "yaw": 3.1,
+        "pitch": 0.6
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "office-gibsonhouse"
         }
       ]
     }
