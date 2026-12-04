@@ -436,10 +436,11 @@
     const d = S[id] && S[id].desc;
     if (!d || d.coverage !== 'full') { setHint(d ? 'partial pano: use orient-viewer.html' : 'descriptor missing', true); drawHotspots(hop); return; }
     if (!viewer) { setHint('viewer is not running', true); return; }
-    // Set the arrival view instantly, before the swap, so the new pano fades in already facing it.
-    if (yaw != null) viewer.rotate({ yaw: yaw + 'deg', pitch: '0deg' });
-    if (viewerReady) viewer.setPanorama(d.representations[0].url, { transition: XFADE });
-    else viewer.setPanorama(d.representations[0].url);
+    // Arrival yaw goes into the NEW pano's load options, so the old pano never rotates.
+    const opts = {};
+    if (yaw != null) opts.position = { yaw: yaw + 'deg', pitch: '0deg' };
+    if (viewerReady) opts.transition = XFADE;
+    viewer.setPanorama(d.representations[0].url, opts);
     drawHotspots(hop);
   }
 
