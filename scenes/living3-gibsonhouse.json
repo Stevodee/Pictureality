@@ -26,22 +26,6 @@
       ]
     },
     {
-      "id": "to-living1-gibsonhouse",
-      "label": "Living1 Gibsonhouse",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": -86.4,
-        "pitch": -20.2
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "living1-gibsonhouse"
-        }
-      ]
-    },
-    {
       "id": "to-kitchen-gibsonhouse",
       "label": "kitchen Gibsonhouse",
       "type": "portal",
@@ -54,6 +38,22 @@
         {
           "type": "goto",
           "scene": "kitchen-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-living1-gibsonhouse",
+      "label": "Living1 Gibsonhouse",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": -83.5,
+        "pitch": -22.6
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "living1-gibsonhouse"
         }
       ]
     }
