@@ -10,22 +10,6 @@
   ],
   "objects": [
     {
-      "id": "to-living3-gibsonhouse",
-      "label": "Living3 Gibsonhouse",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 95.8,
-        "pitch": -17.8
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "living3-gibsonhouse"
-        }
-      ]
-    },
-    {
       "id": "to-kitchen-gibsonhouse",
       "label": "kitchen Gibsonhouse",
       "type": "portal",
@@ -54,6 +38,38 @@
         {
           "type": "goto",
           "scene": "servantlanding-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-living3-gibsonhouse",
+      "label": "Living3 Gibsonhouse",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": 94.3,
+        "pitch": -17.1
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "living3-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-foyer-gibsonhouse",
+      "label": "Foyer Gibsonhouse",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 120.3,
+        "pitch": 5.3
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "foyer-gibsonhouse"
         }
       ]
     }
