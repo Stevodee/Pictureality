@@ -420,12 +420,18 @@
   // Flat view already shows HTML markers, so the 3D ones only show inside XR.
   function setXRMarkersVisible(v) { for (const m of xrMarkers) m.visible = v; }
 
+  // Ray from a controller: origin at the controller, pointing down its -Z axis.
+  function rayFromController(c) {
+    xrRaycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
+    xrRaycaster.ray.direction.set(0, 0, -1).transformDirection(c.matrixWorld);
+  }
+
   // Runs every XR frame: finds what each controller points at, highlights it, and places the dot.
   function updateHover() {
     viewer.renderer.scene.updateMatrixWorld(true);
     let hovered = null;
     for (const c of xrControllers) {
-      xrRaycaster.setFromXRController(c);
+      rayFromController(c);
       const hit = xrRaycaster.intersectObjects(xrHitTargets, false)[0];
       const dot = c.userData.dot;
       if (hit) {
