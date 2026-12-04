@@ -40,6 +40,22 @@
           "scene": "foyer-gibsonhouse"
         }
       ]
+    },
+    {
+      "id": "to-living3-gibsonhouse",
+      "label": "Living3 Gibsonhouse",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 149.1,
+        "pitch": 5.7
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "living3-gibsonhouse"
+        }
+      ]
     }
   ]
 }
