@@ -10,22 +10,6 @@
   ],
   "objects": [
     {
-      "id": "to-hallway-gibsonhouse",
-      "label": "Hallway Gibsonhouse",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 137.0,
-        "pitch": 3.4
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "hallway-gibsonhouse"
-        }
-      ]
-    },
-    {
       "id": "to-foyer-gibsonhouse",
       "label": "Foyer Gibsonhouse",
       "type": "portal",
@@ -42,18 +26,18 @@
       ]
     },
     {
-      "id": "to-bedroom1-gibsonhouse",
-      "label": "Bedroom1 Gibsonhouse",
+      "id": "to-hallway-gibsonhouse",
+      "label": "Hallway Gibsonhouse",
       "type": "portal",
-      "variant": "door",
+      "variant": "ground",
       "location": {
-        "yaw": 53.1,
-        "pitch": -0.6
+        "yaw": 138.9,
+        "pitch": -13.5
       },
       "actions": [
         {
           "type": "goto",
-          "scene": "bedroom1-gibsonhouse"
+          "scene": "hallway-gibsonhouse"
         }
       ]
     },
@@ -61,15 +45,47 @@
       "id": "to-bedroom2-gibsonhouse",
       "label": "Bedroom2 Gibsonhouse",
       "type": "portal",
-      "variant": "door",
+      "variant": "room",
       "location": {
-        "yaw": -136.8,
-        "pitch": 7.0
+        "yaw": -137,
+        "pitch": 0.5
       },
       "actions": [
         {
           "type": "goto",
           "scene": "bedroom2-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-servantlanding-gibsonhouse",
+      "label": "Servantlanding Gibsonhouse",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": -41.7,
+        "pitch": -37.1
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "servantlanding-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-bedroom1-gibsonhouse",
+      "label": "Bedroom1 Gibsonhouse",
+      "type": "portal",
+      "variant": "room",
+      "location": {
+        "yaw": 58.4,
+        "pitch": 6
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "bedroom1-gibsonhouse"
         }
       ]
     }
