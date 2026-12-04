@@ -194,9 +194,11 @@
     const url = await resolveImage(id);
     if (seq !== navSeq) return;
     try {
-      const loading = viewer.setPanorama(url, { position: { yaw: `${yaw}deg`, pitch: '0deg' } });
-      if (xrThree().xr.isPresenting) loading.catch(e => showError(`<b>"${snap.scenes[id].title}" didn't load.</b><br>${e.message || ''}`));
-      else await loading;
+      if (xrThree().xr.isPresenting) {
+        await swapPanoramaInXR(url);      // PSV's fade never finishes inside the headset
+      } else {
+        await viewer.setPanorama(url, { position: { yaw: `${yaw}deg`, pitch: '0deg' } });
+      }
     } catch (e) {
       showError(`<b>"${snap.scenes[id].title}" didn't load.</b><br>${e.message || ''}`);
       return;
@@ -351,6 +353,9 @@
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     const g = c.getContext('2d');
+    g.fillStyle = '#1a1206'; g.font = 'bold 180px -apple-system, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(ob.variant || '?').charAt(0).toUpperCase(), 128, 140);   // fallback until the icon loads
     const svg = (ICONS[ob.variant] || ICONS.door).replace('<svg viewBox',
       '<svg width="256" height="256" fill="none" stroke="#1a1206" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox');
     const img = new Image();
@@ -499,12 +504,31 @@
     });
     three.xr.addEventListener('sessionend', () => {
       setXRMarkersVisible(false);
+      if (xrSwappedUrl) { const u = xrSwappedUrl; xrSwappedUrl = null; viewer.setPanorama(u).catch(() => {}); }
       three.setAnimationLoop(t => viewer.renderer.__renderLoop(t));
       viewer.needsUpdate();
     });
 
     xrReady = true;
     buildXRMarkers(current);
+  }
+
+  let xrSwappedUrl = null;
+  // Puts a new panorama on PSV's current sphere. Used only inside XR.
+  function swapPanoramaInXR(url) {
+    return new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(url, t => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        const m = viewer.renderer.mesh;
+        m.material.map = t;
+        m.material.color.set(0xffffff);
+        m.material.opacity = 1;
+        m.material.transparent = false;
+        m.material.needsUpdate = true;
+        xrSwappedUrl = url;
+        resolve();
+      }, undefined, () => reject(new Error('panorama image failed to load')));
+    });
   }
 
   // ---- loading progress + stuck warning -------------------------------------------
