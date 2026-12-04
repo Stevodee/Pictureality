@@ -1,0 +1,1237 @@
+{
+  "format": "pictureality-snapshot/1",
+  "id": "my-tour",
+  "title": "My Tour",
+  "generatedAt": "2026-12-04T00:23:04.849Z",
+  "tour": {
+    "id": "my-tour",
+    "title": "My Tour",
+    "start": "living3-gibsonhouse",
+    "scenes": [
+      "living3-gibsonhouse",
+      "foyer-gibsonhouse",
+      "landing-gibsonhouse",
+      "hallway-gibsonhouse",
+      "bedroom1-gibsonhouse",
+      "bedroom2-gibsonhouse",
+      "bedroom3-gibsonhouse",
+      "bedroom4-gibsonhouse",
+      "bedroom5-gibsonhouse",
+      "servantlanding-gibsonhouse",
+      "office-gibsonhouse",
+      "kitchen-gibsonhouse",
+      "dining-gibsonhouse",
+      "living1-gibsonhouse"
+    ]
+  },
+  "scenes": {
+    "living3-gibsonhouse": {
+      "title": "Living3 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/living3-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-foyer-gibsonhouse",
+          "label": "Foyer Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 145.6,
+            "pitch": 5.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "foyer-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-kitchen-gibsonhouse",
+          "label": "kitchen Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -90.9,
+            "pitch": 1.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "kitchen-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-living1-gibsonhouse",
+          "label": "Living1 Gibsonhouse",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": -83.5,
+            "pitch": -22.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "living1-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "foyer-gibsonhouse": {
+      "title": "Foyer Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/foyer-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-dining-gibsonhouse",
+          "label": "Dining Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 84.2,
+            "pitch": 6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "dining-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-landing-gibsonhouse",
+          "label": "Landing Gibsonhouse",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": 111,
+            "pitch": 21.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "landing-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-living3-gibsonhouse",
+          "label": "Living3 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -176.8,
+            "pitch": 0.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "living3-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-office-gibsonhouse",
+          "label": "Office Gibsonhouse",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": 3.1,
+            "pitch": 0.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "office-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "landing-gibsonhouse": {
+      "title": "Landing Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/landing-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-foyer-gibsonhouse",
+          "label": "Foyer Gibsonhouse",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": 122.9,
+            "pitch": -20.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "foyer-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-hallway-gibsonhouse",
+          "label": "Hallway Gibsonhouse",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 138.9,
+            "pitch": -13.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "hallway-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom2-gibsonhouse",
+          "label": "Bedroom2 Gibsonhouse",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": -137,
+            "pitch": 0.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom2-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-servantlanding-gibsonhouse",
+          "label": "Servantlanding Gibsonhouse",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": -41.7,
+            "pitch": -37.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "servantlanding-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom1-gibsonhouse",
+          "label": "Bedroom1 Gibsonhouse",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": 58.4,
+            "pitch": 6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom1-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "hallway-gibsonhouse": {
+      "title": "Hallway Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/hallway-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-servantlanding-gibsonhouse",
+          "label": "Servantlanding Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 146.4,
+            "pitch": 6.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "servantlanding-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom1-gibsonhouse",
+          "label": "Bedroom1 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 165.9,
+            "pitch": 4.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom1-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-landing-gibsonhouse",
+          "label": "Landing Gibsonhouse",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 150.1,
+            "pitch": -13.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "landing-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom5-gibsonhouse",
+          "label": "Bedroom5 Gibsonhouse",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": -119.8,
+            "pitch": 5.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom5-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom4-gibsonhouse",
+          "label": "Bedroom4 Gibsonhouse",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": -31.9,
+            "pitch": 5.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom4-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom3-gibsonhouse",
+          "label": "Bedroom3 Gibsonhouse",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": 45,
+            "pitch": 8.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom3-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "bedroom1-gibsonhouse": {
+      "title": "Bedroom1 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/bedroom1-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-landing-gibsonhouse",
+          "label": "Landing Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -175,
+            "pitch": -25.7
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "landing-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom2-gibsonhouse",
+          "label": "Bedroom2 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -175.6,
+            "pitch": 4.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom2-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-servantlanding-gibsonhouse",
+          "label": "Servantlanding Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -152.7,
+            "pitch": 0.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "servantlanding-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "bedroom2-gibsonhouse": {
+      "title": "Bedroom2 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/bedroom2-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-landing-gibsonhouse",
+          "label": "Landing Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 168.6,
+            "pitch": -16.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "landing-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom1-gibsonhouse",
+          "label": "Bedroom1 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 171.4,
+            "pitch": 4.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom1-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "bedroom3-gibsonhouse": {
+      "title": "Bedroom3 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/bedroom3-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-hallway-gibsonhouse",
+          "label": "Hallway Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -28.6,
+            "pitch": -4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "hallway-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "bedroom4-gibsonhouse": {
+      "title": "Bedroom4 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/bedroom4-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-hallway-gibsonhouse",
+          "label": "Hallway Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -149.7,
+            "pitch": -34.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "hallway-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-landing-gibsonhouse",
+          "label": "Landing Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -159.6,
+            "pitch": -10.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "landing-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-foyer-gibsonhouse",
+          "label": "Foyer Gibsonhouse",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": -139.9,
+            "pitch": -17.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "foyer-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-bedroom1-gibsonhouse",
+          "label": "Bedroom1 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -148.7,
+            "pitch": 4.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "bedroom1-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-servantlanding-gibsonhouse",
+          "label": "Servantlanding Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -162,
+            "pitch": 6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "servantlanding-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "bedroom5-gibsonhouse": {
+      "title": "Bedroom5 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/bedroom5-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-hallway-gibsonhouse",
+          "label": "Hallway Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 120.5,
+            "pitch": 6.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "hallway-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "servantlanding-gibsonhouse": {
+      "title": "Servantlanding Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/servantlanding-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-dining-gibsonhouse",
+          "label": "Dining Gibsonhouse",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": -171.6,
+            "pitch": -53.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "dining-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-hallway-gibsonhouse",
+          "label": "Hallway Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -62.8,
+            "pitch": -15.9
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "hallway-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "office-gibsonhouse": {
+      "title": "Office Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/office-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-living3-gibsonhouse",
+          "label": "Living3 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 94.8,
+            "pitch": -3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "living3-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-foyer-gibsonhouse",
+          "label": "Foyer Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 115.9,
+            "pitch": -1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "foyer-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "kitchen-gibsonhouse": {
+      "title": "kitchen Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/kitchen-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-living1-gibsonhouse",
+          "label": "Living1 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 146.5,
+            "pitch": 6.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "living1-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-dining-gibsonhouse",
+          "label": "Dining Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -157,
+            "pitch": 3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "dining-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "dining-gibsonhouse": {
+      "title": "Dining Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/dining-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-kitchen-gibsonhouse",
+          "label": "kitchen Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 41.5,
+            "pitch": -2.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "kitchen-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-foyer-gibsonhouse",
+          "label": "Foyer Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 145.1,
+            "pitch": 0.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "foyer-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-living3-gibsonhouse",
+          "label": "Living3 Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 149.1,
+            "pitch": 5.7
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "living3-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    },
+    "living1-gibsonhouse": {
+      "title": "Living1 Gibsonhouse",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/living1-gibsonhouse.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-kitchen-gibsonhouse",
+          "label": "kitchen Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -99.2,
+            "pitch": 1.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "kitchen-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-servantlanding-gibsonhouse",
+          "label": "Servantlanding Gibsonhouse",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": -108.3,
+            "pitch": 8.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "servantlanding-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-living3-gibsonhouse",
+          "label": "Living3 Gibsonhouse",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 94.3,
+            "pitch": -17.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "living3-gibsonhouse"
+            }
+          ]
+        },
+        {
+          "id": "to-foyer-gibsonhouse",
+          "label": "Foyer Gibsonhouse",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 120.3,
+            "pitch": 5.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "foyer-gibsonhouse"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "descriptors": {
+    "living3-gibsonhouse": {
+      "id": "living3-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Living3_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 351.4,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 342.2
+      }
+    },
+    "foyer-gibsonhouse": {
+      "id": "foyer-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Foyer_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 181.3,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 188
+      }
+    },
+    "landing-gibsonhouse": {
+      "id": "landing-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Landing_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 309.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 309.2
+      }
+    },
+    "hallway-gibsonhouse": {
+      "id": "hallway-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Hallway_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 126.1,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 126.1
+      }
+    },
+    "bedroom1-gibsonhouse": {
+      "id": "bedroom1-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Bedroom1_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 4.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 4.2
+      }
+    },
+    "bedroom2-gibsonhouse": {
+      "id": "bedroom2-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Bedroom2_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 176.1,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 176.1
+      }
+    },
+    "bedroom3-gibsonhouse": {
+      "id": "bedroom3-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Bedroom3_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 356.5,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 356.5
+      }
+    },
+    "bedroom4-gibsonhouse": {
+      "id": "bedroom4-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Bedroom4_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 73.9,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 73.9
+      }
+    },
+    "bedroom5-gibsonhouse": {
+      "id": "bedroom5-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Bedroom5_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 82.9,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 82.9
+      }
+    },
+    "servantlanding-gibsonhouse": {
+      "id": "servantlanding-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Servantlanding_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 177.8,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 177.8
+      }
+    },
+    "office-gibsonhouse": {
+      "id": "office-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Office_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 277.6,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 277.6
+      }
+    },
+    "kitchen-gibsonhouse": {
+      "id": "kitchen-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/kitchen_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 266.4,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 266.4
+      }
+    },
+    "dining-gibsonhouse": {
+      "id": "dining-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Dining_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 263.3,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 263.3
+      }
+    },
+    "living1-gibsonhouse": {
+      "id": "living1-gibsonhouse",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/Living1_Gibsonhouse.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 0.5,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "migrated-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0.5
+      }
+    }
+  }
+}
