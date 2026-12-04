@@ -742,7 +742,7 @@
     viewer.addEventListener('ready', () => { viewerReady = true; if (pendingDraw) pendingDraw(); }, { once: true });
     markers.addEventListener('select-marker', ({ marker }) => {
       if (!hopOn || movingIdx != null || arrivalFor) return;
-      const o = S[cur].sc && S[cur].sc.objects[+marker.id.slice(1)];
+      const o = S[cur].sc && S[cur].sc.objects[+marker.id.split('_').pop()];   // marker ids are m<run>_<index>
       const g = o && (o.actions || []).find(a => a.type === 'goto');
       if (g && S[g.scene]) open(g.scene, arrivalYaw(cur, o, g.scene));
     });
