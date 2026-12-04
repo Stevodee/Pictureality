@@ -496,8 +496,9 @@
       stopMotion();
       viewer.renderer.mesh.visible = false;               // PSV's sphere is replaced in the headset
       three.outputColorSpace = THREE.SRGBColorSpace;      // same output as the working test page
-      ensureXRPano().visible = true;
+      showXRPanos();
       three.setAnimationLoop(() => {
+        updateXRFade();
         try { updateHover(); } catch (e) {
           // An error here would stop every frame and leave the headset black, so log it and keep drawing.
           if (!loopErrorShown) { loopErrorShown = true; console.error('XR loop error:', e); showError(`<b>XR hover error.</b><br>${e.message}`); }
@@ -506,11 +507,11 @@
       });
       setXRMarkersVisible(true);
       const u = await resolveImage(current);
-      if (u !== xrCurrentUrl) await loadXRPano(u);
+      if (u !== xrCurrentUrl) await loadXRPano(u, true);
     });
     three.xr.addEventListener('sessionend', () => {
       setXRMarkersVisible(false);
-      if (xrPano) xrPano.visible = false;
+      hideXRPanos();
       viewer.renderer.mesh.visible = true;
       three.outputColorSpace = THREE.LinearSRGBColorSpace;   // PSV renders in linear
       three.setAnimationLoop(t => viewer.renderer.__renderLoop(t));
@@ -523,35 +524,92 @@
     buildXRMarkers(current);
   }
 
-  // In the headset we show our own sphere, built the same way as the working test page.
-  // PSV's sphere stays hidden until the session ends.
-  let xrPano = null, xrCurrentUrl = null, xrHopped = false;
-  function ensureXRPano() {
-    if (xrPano) return xrPano;
+  // In the headset we show our own pair of spheres. A new panorama fades in over the old
+  // one, timed from the headset's frame loop (PSV's own fade uses the flat page's timer,
+  // which pauses in the headset). PSV's sphere stays hidden until the session ends.
+  const XR_FADE_MS = 600;
+  let xrPanos = [], xrActive = 0, xrCurrentUrl = null, xrHopped = false, xrFade = null;
+
+  function makeXRSphere() {
     const R = viewer.renderer.camera.far / 2;             // camera.far = 2 * sphere radius
     const geo = new THREE.SphereGeometry(R, 96, 64);
     geo.scale(-1, 1, 1);                                  // view the inside without mirroring
-    xrPano = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x222222, side: THREE.FrontSide }));
-    xrPano.rotation.y = Math.PI / 2;                      // PSV yaw 0 faces +Z, matching the markers
-    xrPano.visible = false;
-    viewer.renderer.addObject(xrPano);
-    return xrPano;
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x222222, side: THREE.FrontSide }));
+    m.rotation.y = Math.PI / 2;                           // PSV yaw 0 faces +Z, matching the markers
+    m.visible = false;
+    viewer.renderer.addObject(m);
+    return m;
   }
 
-  function loadXRPano(url) {
+  function ensureXRPanos() {
+    if (xrPanos.length === 0) xrPanos = [makeXRSphere(), makeXRSphere()];
+    return xrPanos;
+  }
+
+  function showXRPanos() {
+    ensureXRPanos();
+    xrPanos[xrActive].visible = true;
+  }
+
+  function hideXRPanos() {
+    for (const m of xrPanos) m.visible = false;
+    xrFade = null;
+  }
+
+  // Loads a panorama onto the sphere that isn't showing, then fades to it (or cuts, if instant).
+  function loadXRPano(url, instant = false) {
     return new Promise((resolve, reject) => {
       new THREE.TextureLoader().load(url, t => {
         t.colorSpace = THREE.SRGBColorSpace;
-        const m = ensureXRPano();
-        const old = m.material.map;
-        m.material.map = t;
-        m.material.color.set(0xffffff);
-        m.material.needsUpdate = true;
-        if (old) old.dispose();
+        ensureXRPanos();
+        if (xrFade) finishXRFade();                       // a fade already running: complete it first
+        const from = xrPanos[xrActive];
+        const instantOK = instant || !from.visible || !from.material.map;
+        const to = instantOK ? from : xrPanos[1 - xrActive];
+        const old = to.material.map;
+        to.material.map = t;
+        to.material.color.set(0xffffff);
+        to.material.needsUpdate = true;
+        if (old && old !== t) old.dispose();
         xrCurrentUrl = url;
+
+        if (instantOK) {
+          to.material.transparent = false;
+          to.material.opacity = 1;
+          to.visible = true;
+          xrActive = xrPanos.indexOf(to);
+        } else {
+          to.material.transparent = true;
+          to.material.depthWrite = false;
+          to.material.opacity = 0;
+          from.material.transparent = false;
+          from.material.opacity = 1;
+          to.visible = true;
+          xrFade = { from, to, t0: performance.now() };
+        }
         resolve();
       }, undefined, () => reject(new Error('panorama image failed to load')));
     });
+  }
+
+  // Called every headset frame: advances the crossfade.
+  function updateXRFade() {
+    if (!xrFade) return;
+    const k = Math.min(1, (performance.now() - xrFade.t0) / XR_FADE_MS);
+    xrFade.to.material.opacity = k;
+    if (k >= 1) finishXRFade();
+  }
+
+  function finishXRFade() {
+    if (!xrFade) return;
+    const { from, to } = xrFade;
+    to.material.transparent = false;
+    to.material.depthWrite = true;
+    to.material.opacity = 1;
+    from.visible = false;
+    if (from.material.map) { from.material.map.dispose(); from.material.map = null; }
+    xrActive = xrPanos.indexOf(to);
+    xrFade = null;
   }
 
   // ---- loading progress + stuck warning -------------------------------------------
