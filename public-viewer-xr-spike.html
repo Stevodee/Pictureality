@@ -340,42 +340,35 @@
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    draw(c.getContext('2d'), w, h, () => { tex.needsUpdate = true; });
+    draw(c.getContext('2d'), w, h);
     tex.needsUpdate = true;
     return tex;
   }
 
-  // Amber disc with the flat view's icon.
+  // The flat view's icon, drawn on a transparent canvas and placed over the amber disc.
   function iconTexture(ob) {
-    return canvasTexture(256, 256, (g, W, H, done) => {
-      const paint = icon => {
-        g.clearRect(0, 0, W, H);
-        g.beginPath(); g.arc(W / 2, H / 2, 120, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(232,179,111,0.95)'; g.fill();
-        g.lineWidth = 10; g.strokeStyle = '#000'; g.stroke();
-        if (icon) g.drawImage(icon, 64, 64, 128, 128);
-        done();
-      };
-      paint(null);
-      const svg = (ICONS[ob.variant] || ICONS.door).replace('<svg viewBox',
-        '<svg width="128" height="128" fill="none" stroke="#1a1206" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox');
-      const img = new Image();
-      img.onload = () => paint(img);
-      img.onerror = () => console.warn('XR marker icon failed to load:', ob.variant);
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    });
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const g = c.getContext('2d');
+    const svg = (ICONS[ob.variant] || ICONS.door).replace('<svg viewBox',
+      '<svg width="256" height="256" fill="none" stroke="#1a1206" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox');
+    const img = new Image();
+    img.onload = () => { g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256); tex.needsUpdate = true; };
+    img.onerror = () => console.warn('XR marker icon failed to load:', ob.variant);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return tex;
   }
 
   // Label text, drawn large enough to read in the headset.
   function labelTexture(text) {
-    return canvasTexture(512, 128, (g, W, H, done) => {
+    return canvasTexture(512, 128, (g, W, H) => {
       g.fillStyle = 'rgba(11,13,16,0.8)'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#e8e6df'; g.font = '56px -apple-system, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       let t = String(text || '');
       if (t.length > 16) t = t.slice(0, 15) + '…';
       g.fillText(t, W / 2, H / 2 + 2);
-      done();
     });
   }
 
@@ -389,13 +382,14 @@
     xrMarkers = []; xrHitTargets = []; xrHovered = null;
   }
 
-  // Places each hotspot on the sphere, using PSV's own yaw/pitch convention.
-  // Each marker is an icon, a label, and a larger invisible target so it's easy to point at.
+  // Places each hotspot on the sphere using PSV's yaw/pitch convention.
+  // Parts: an amber disc (the marker itself), the icon, and the label. All three are
+  // pointable, and each one highlights the disc.
   function buildXRMarkers(id) {
     clearXRMarkers();
     xrSceneId = id;
     const R = (viewer.renderer.camera.far / 2) * 0.9;     // camera.far = 2 * sphere radius
-    const w = R * 0.033;                                  // icon width, about 0.3 m at this radius
+    const w = R * 0.033;                                  // disc diameter, about 0.3 m at this radius
     for (const ob of (snap.scenes[id].objects || [])) {
       const yaw = ob.location.yaw * Math.PI / 180, pitch = ob.location.pitch * Math.PI / 180;
       const pos = new THREE.Vector3(
@@ -403,22 +397,22 @@
          R * Math.sin(pitch),
          R * Math.cos(pitch) * Math.cos(yaw));
 
-      const icon = new THREE.Mesh(new THREE.PlaneGeometry(w, w),
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(w / 2, 32),
+        new THREE.MeshBasicMaterial({ color: 0xe8b36f, side: THREE.DoubleSide }));
+      disc.position.copy(pos); disc.lookAt(0, 0, 0);
+      disc.userData.ob = ob;
+
+      const iconPos = pos.clone().multiplyScalar(0.995);  // a touch closer, so it draws over the disc
+      const icon = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, w * 0.8),
         new THREE.MeshBasicMaterial({ map: iconTexture(ob), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-      icon.position.copy(pos); icon.lookAt(0, 0, 0);
+      icon.position.copy(iconPos); icon.lookAt(0, 0, 0);
 
       const label = new THREE.Mesh(new THREE.PlaneGeometry(w * 4, w),
         new THREE.MeshBasicMaterial({ map: labelTexture(ob.label), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
       label.position.copy(pos); label.position.y += w * 0.95; label.lookAt(0, 0, 0);
 
-      const target = new THREE.Mesh(new THREE.PlaneGeometry(w * 2.2, w * 2.2),
-        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-      target.position.copy(pos); target.lookAt(0, 0, 0);
-      target.userData.visual = icon;
-      icon.userData.ob = ob;
-
-      for (const m of [icon, label, target]) { viewer.renderer.addObject(m); xrMarkers.push(m); }
-      xrHitTargets.push(target);
+      for (const m of [disc, icon, label]) { viewer.renderer.addObject(m); xrMarkers.push(m); }
+      for (const hitPart of [disc, icon, label]) { hitPart.userData.visual = disc; xrHitTargets.push(hitPart); }
     }
     setXRMarkersVisible(xrThree().xr.isPresenting);
   }
@@ -442,11 +436,10 @@
       }
     }
     if (hovered !== xrHovered) {
-      for (const t of xrHitTargets) {
-        const v = t.userData.visual;
-        const on = v === hovered;
-        v.scale.setScalar(on ? 1.35 : 1);
-        v.material.color.set(on ? 0xffd9a0 : 0xffffff);
+      for (const d of xrMarkers.filter(m => m.userData.ob)) {
+        const on = d === hovered;
+        d.scale.setScalar(on ? 1.35 : 1);
+        d.material.color.set(on ? 0xffd9a0 : 0xffffff);
       }
       xrHovered = hovered;
     }
