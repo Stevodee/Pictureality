@@ -428,16 +428,44 @@
     return 0;
   }
 
-  // Fade the whole viewer out, swap with no built-in transition (the built-in one
-  // animates the camera, which is the spin), then fade back in on the arrival view.
+  // Snapshot crossfade: freeze the current view as a still, swap the panorama
+  // underneath it with the arrival direction already set (no camera movement is
+  // visible), then dissolve the still away. Falls back to fade-to-black if the
+  // browser won't let us read the canvas.
+  function captureView() {
+    try {
+      const gl = $('viewer').querySelector('canvas');
+      if (!gl || !gl.width) return null;
+      const scale = Math.min(1, 1280 / gl.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(gl.width * scale); c.height = Math.round(gl.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(gl, 0, 0, c.width, c.height);
+      const px = ctx.getImageData(c.width >> 1, c.height >> 1, 1, 1).data;
+      return (px[0] + px[1] + px[2]) > 0 ? c : null;   // all-black means the capture failed
+    } catch (e) { return null; }
+  }
+
   async function swapTo(url, opts) {
     const el = $('viewer');
-    el.style.transition = `opacity ${XFADE / 2}ms ease`;
-    el.style.opacity = '0';
-    await new Promise(r => setTimeout(r, XFADE / 2));
-    try { await viewer.setPanorama(url, opts); }
-    catch (e) { setHint('panorama failed: ' + (e.message || e), true); }
-    el.style.opacity = '1';
+    const still = captureView();
+    if (still) {
+      still.id = 'hopstill';
+      still.style.cssText = `position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;` +
+                            `transition:opacity ${XFADE}ms ease;opacity:1;`;
+      el.appendChild(still);
+      try { await viewer.setPanorama(url, opts); }
+      catch (e) { setHint('panorama failed: ' + (e.message || e), true); }
+      requestAnimationFrame(() => { still.style.opacity = '0'; });
+      setTimeout(() => still.remove(), XFADE + 50);
+    } else {
+      el.style.transition = `opacity ${XFADE / 2}ms ease`;
+      el.style.opacity = '0';
+      await new Promise(r => setTimeout(r, XFADE / 2));
+      try { await viewer.setPanorama(url, opts); }
+      catch (e) { setHint('panorama failed: ' + (e.message || e), true); }
+      el.style.opacity = '1';
+    }
   }
 
   function open(id, yaw) {

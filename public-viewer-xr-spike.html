@@ -334,7 +334,7 @@
   // frame; on session end we hand the loop back to PSV.
   // viewer.renderer.scene / camera / __renderLoop are not in PSV's public typings
   // (pinned to @photo-sphere-viewer/core 5.7.1).
-  let xrReady = false, xrMarkers = [], xrHitTargets = [], xrControllers = [], xrHovered = null, xrSceneId = null;
+  let xrReady = false, xrMarkers = [], xrHitTargets = [], xrControllers = [], xrHovered = null, xrSceneId = null, xrBtn = null;
   let xrRaycaster = null, loopErrorShown = false;
   const xrThree = () => viewer.renderer.renderer;
   const XR_RAY_LENGTH = 9;
@@ -431,6 +431,15 @@
   // Flat view already shows HTML markers, so the 3D ones only show inside XR.
   function setXRMarkersVisible(v) { for (const m of xrMarkers) m.visible = v; }
 
+  // Keeps the VR button just above the thumbnail gallery when the gallery is showing.
+  function placeVRButton() {
+    if (!xrBtn) return;
+    const gallery = $('gallery');
+    const showing = !document.body.classList.contains('ui-hidden');
+    const gap = showing ? gallery.offsetHeight + 16 : 16;
+    xrBtn.style.bottom = gap + 'px';
+  }
+
   // Ray from a controller: origin at the controller, pointing down its -Z axis.
   function rayFromController(c) {
     xrRaycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
@@ -475,7 +484,12 @@
     three.xr.enabled = true;
     // Origin = head position at session start, which is the sphere centre.
     three.xr.setReferenceSpaceType('local');
-    document.body.appendChild(VRButton.createButton(three));
+    xrBtn = VRButton.createButton(three);
+    document.body.appendChild(xrBtn);
+    placeVRButton();
+    new MutationObserver(placeVRButton).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new ResizeObserver(placeVRButton).observe($('gallery'));
+    addEventListener('resize', placeVRButton);
 
     xrRaycaster = new THREE.Raycaster();
     for (let i = 0; i < 2; i++) {
@@ -498,7 +512,9 @@
       three.outputColorSpace = THREE.SRGBColorSpace;      // same output as the working test page
       showXRPanos();
       three.setAnimationLoop(() => {
+        healXRPano();
         updateXRFade();
+        updateHud(performance.now());
         try { updateHover(); } catch (e) {
           // An error here would stop every frame and leave the headset black, so log it and keep drawing.
           if (!loopErrorShown) { loopErrorShown = true; console.error('XR loop error:', e); showError(`<b>XR hover error.</b><br>${e.message}`); }
@@ -506,11 +522,13 @@
         three.render(viewer.renderer.scene, viewer.renderer.camera);
       });
       setXRMarkersVisible(true);
+      ensureHud(); xrHud.visible = true;
       const u = await resolveImage(current);
       if (u !== xrCurrentUrl) await loadXRPano(u, true);
     });
     three.xr.addEventListener('sessionend', () => {
       setXRMarkersVisible(false);
+      if (xrHud) xrHud.visible = false;
       hideXRPanos();
       viewer.renderer.mesh.visible = true;
       three.outputColorSpace = THREE.LinearSRGBColorSpace;   // PSV renders in linear
@@ -527,7 +545,7 @@
   // In the headset we show our own pair of spheres. A new panorama fades in over the old
   // one, timed from the headset's frame loop (PSV's own fade uses the flat page's timer,
   // which pauses in the headset). PSV's sphere stays hidden until the session ends.
-  const XR_FADE_MS = 600;
+  const XR_FADE_MS = new URLSearchParams(location.search).get('xrfade') === '0' ? 0 : 600;   // ?xrfade=0 turns fades off, for testing
   let xrPanos = [], xrActive = 0, xrCurrentUrl = null, xrHopped = false, xrFade = null;
 
   function makeXRSphere() {
@@ -564,7 +582,7 @@
         ensureXRPanos();
         if (xrFade) finishXRFade();                       // a fade already running: complete it first
         const from = xrPanos[xrActive];
-        const instantOK = instant || !from.visible || !from.material.map;
+        const instantOK = instant || XR_FADE_MS === 0 || !from.visible || !from.material.map;
         const to = instantOK ? from : xrPanos[1 - xrActive];
         const old = to.material.map;
         to.material.map = t;
@@ -590,6 +608,50 @@
         resolve();
       }, undefined, () => reject(new Error('panorama image failed to load')));
     });
+  }
+
+  let xrHealing = false;
+  // Called every headset frame: reloads the current panorama if the active sphere is empty.
+  function healXRPano() {
+    if (xrHealing || xrFade || !xrCurrentUrl || xrPanos.length === 0) return;
+    if (!xrPanos[xrActive].material.map) {
+      xrHealing = true;
+      loadXRPano(xrCurrentUrl, true).catch(() => {}).finally(() => { xrHealing = false; });
+    }
+  }
+
+  // ---- status panel inside the headset: live numbers, updated twice a second
+  let xrHud = null, xrHudCtx = null, xrHudTex = null, xrHudNext = 0;
+  function ensureHud() {
+    if (xrHud) return;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    xrHudCtx = c.getContext('2d');
+    xrHudTex = new THREE.CanvasTexture(c);
+    xrHud = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8),
+      new THREE.MeshBasicMaterial({ map: xrHudTex, transparent: true, depthWrite: false }));
+    xrHud.position.set(0, 0.2, -2.5);
+    xrHud.visible = false;
+    viewer.renderer.addObject(xrHud);
+  }
+  function updateHud(now) {
+    if (!xrHud || now < xrHudNext) return;
+    xrHudNext = now + 500;
+    const g = xrHudCtx, r = viewer.renderer.renderer;
+    g.clearRect(0, 0, 1024, 512);
+    g.fillStyle = 'rgba(0,0,0,0.75)'; g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = '#ffffff'; g.font = '30px monospace'; g.textBaseline = 'top';
+    const lines = [
+      `active ${xrActive}  fade ${xrFade ? 'yes' : 'no'}  healing ${xrHealing}  fadeMs ${XR_FADE_MS}`,
+      ...xrPanos.map((m, i) => {
+        const mat = m.material, img = mat.map && mat.map.image;
+        return `sphere ${i}: vis ${m.visible} op ${mat.opacity.toFixed(2)} trans ${mat.transparent} map ${!!mat.map} ${img ? img.width + 'x' + img.height : '-'}`;
+      }),
+      `outputCS ${r.outputColorSpace}  textures ${r.info.memory.textures}  geoms ${r.info.memory.geometries}`,
+      `url ${String(xrCurrentUrl || '').split('/').pop()}`,
+      `hover ${xrHovered && xrHovered.userData.ob ? xrHovered.userData.ob.label : 'none'}`
+    ];
+    lines.forEach((t, k) => g.fillText(t.slice(0, 60), 20, 20 + k * 44));
+    xrHudTex.needsUpdate = true;
   }
 
   // Called every headset frame: advances the crossfade.
