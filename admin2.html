@@ -146,7 +146,6 @@
   const status = (m, bad) => { $('status').textContent = m; $('status').style.color = bad ? 'var(--bad)' : 'var(--dim)'; };
 
   // ---------- load ----------
-// ==== GATHER: read the tour and its scenes ====
   async function loadTour(t) {
     status('loading…');
     try {
@@ -163,7 +162,6 @@
   }
 
   // ---------- validate (same rules as validate.html) ----------
-// ==== VALIDATE: check the tour before it is saved or published ====
   function validate() {
     const F = { error: [], warn: [], info: [] };
     const add = (l, m, s) => F[l].push({ m, s });
@@ -215,7 +213,6 @@
   }
 
   // ---------- UI ----------
-// ==== GATHER (continued): list the scenes ====
   function renderList() {
     const el = $('list'); el.innerHTML = '';
     for (const id of ids) {
@@ -230,7 +227,6 @@
   }
 
   // Same arrival rules as scene-viewer.html: explicit arrival, then stairs, then keep the compass bearing.
-// ==== EDIT: arrival direction and hotspot editing ====
   function arrivalYaw(src, o, dst) {
     if (o.arrival && o.arrival.yaw != null) return o.arrival.yaw;
     if (o.variant === 'stairs') {
@@ -354,7 +350,6 @@
 
   // ---------- save (GitHub contents API, same method as admin.html) ----------
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
-// ==== PUBLISH: save to GitHub and publish the snapshot ====
   async function save() {
     TOKEN = $('token').value.trim();
     if (!TOKEN) { status('paste a token first (kept in memory only)', true); return; }
