@@ -57,6 +57,7 @@
     .psv-navbar { bottom:48px !important; }
   }
   .hs svg { width:100%; height:100%; padding:6px; box-sizing:border-box; fill:none; stroke:#1a1206; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .grp { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin:10px 0 2px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -81,10 +82,12 @@
     <button id="save" disabled>Save</button>
     <span id="status" class="dim"></span>
   </header>
+  <div class="grp" data-hide="#list">Gather: scenes</div>
   <div id="list"></div>
   <div id="viewerwrap"><div id="viewer"></div><div id="msg">load a tour</div></div>
   <div id="side">
     <div id="sheethandle"></div>
+    <div class="grp">Edit</div>
     <h3>Orient</h3>
     <div id="cur" class="dim">no pano open</div>
     <label>Clicked spot: bearing (0–360°)</label>
@@ -103,10 +106,12 @@
     <select id="hsvariant"><option>door</option><option>stairs</option><option>ground</option><option>room</option></select>
     <div class="row"><button id="hsadd">Add hotspot</button></div>
     <div class="dim" style="margin-top:4px">Move: press Move, then click the new spot.</div>
+    <div class="grp">Publish</div>
     <h3>Publish</h3>
     <div class="dim">Publishes saved state only. Writes published/v2/ for this tour.</div>
     <div class="row"><button id="pubbtn">Publish tour</button><button class="sec" id="unpubbtn">Unpublish</button></div>
     <div id="pubstatus" class="dim" style="margin-top:6px"></div>
+    <div class="grp">Validate</div>
     <h3>Validate</h3>
     <label>Start scene (reachability)</label>
     <input id="start" style="width:100%" placeholder="blank = first in tour">
@@ -146,7 +151,7 @@
   const status = (m, bad) => { $('status').textContent = m; $('status').style.color = bad ? 'var(--bad)' : 'var(--dim)'; };
 
   // ---------- load ----------
-// ==== GATHER: read the tour and its scenes ====
+// #region GATHER: read the tour and its scenes
   async function loadTour(t) {
     status('loading…');
     try {
@@ -163,7 +168,8 @@
   }
 
   // ---------- validate (same rules as validate.html) ----------
-// ==== VALIDATE: check the tour before it is saved or published ====
+// #endregion
+// #region VALIDATE: check the tour before it is saved or published
   function validate() {
     const F = { error: [], warn: [], info: [] };
     const add = (l, m, s) => F[l].push({ m, s });
@@ -215,7 +221,8 @@
   }
 
   // ---------- UI ----------
-// ==== GATHER (continued): list the scenes ====
+// #endregion
+// #region GATHER (continued): list the scenes
   function renderList() {
     const el = $('list'); el.innerHTML = '';
     for (const id of ids) {
@@ -230,7 +237,8 @@
   }
 
   // Same arrival rules as scene-viewer.html: explicit arrival, then stairs, then keep the compass bearing.
-// ==== EDIT: arrival direction and hotspot editing ====
+// #endregion
+// #region EDIT: arrival direction and hotspot editing
   function arrivalYaw(src, o, dst) {
     if (o.arrival && o.arrival.yaw != null) return o.arrival.yaw;
     if (o.variant === 'stairs') {
@@ -354,7 +362,8 @@
 
   // ---------- save (GitHub contents API, same method as admin.html) ----------
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
-// ==== PUBLISH: save to GitHub and publish the snapshot ====
+// #endregion
+// #region PUBLISH: save to GitHub and publish the snapshot
   async function save() {
     TOKEN = $('token').value.trim();
     if (!TOKEN) { status('paste a token first (kept in memory only)', true); return; }
@@ -458,6 +467,23 @@
     $('save').disabled = n === 0;
     $('sheethandle').textContent = (cur ? nameOf(cur) : 'no pano') + (picked ? ' · spot picked' : ' · tap the pano') + (n ? ` · ${n} unsaved` : '') + '   ▲';
   }, 500);
+// #endregion
+// #region UI: click a section label to collapse or expand its section
+document.querySelectorAll('.grp').forEach(g => {
+  const label = g.textContent.replace(/^[▸▾] /, '');
+  g.style.cursor = 'pointer';
+  g.title = 'click to collapse or expand';
+  g.onclick = () => {
+    let items;
+    if (g.dataset.hide) items = [...document.querySelectorAll(g.dataset.hide)];
+    else { items = []; for (let n = g.nextElementSibling; n && !n.classList.contains('grp'); n = n.nextElementSibling) items.push(n); }
+    const collapse = items.length > 0 && items[0].style.display !== 'none';
+    items.forEach(el => el.style.display = collapse ? 'none' : '');
+    g.textContent = (collapse ? '\u25B8 ' : '\u25BE ') + label;
+  };
+  g.textContent = '\u25BE ' + label;
+});
+// #endregion
 </script>
 </body>
 </html>
