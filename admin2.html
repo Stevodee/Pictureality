@@ -21,7 +21,10 @@
   #list div.on { background:#222831; }
   #list div span:first-child { font:13px -apple-system,BlinkMacSystemFont,sans-serif; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #list .nb { color:var(--bad); } #list .b { color:var(--dim); }
-  #viewerwrap { position:relative; min-height:0; }
+  #viewerwrap { position:relative; min-height:0; grid-column:2; grid-row:2; }
+  #listwrap { grid-column:1; grid-row:2; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  #listwrap #list { flex:1; min-height:0; }
+  #side { grid-column:3; grid-row:2; min-height:0; }
   #viewer { position:absolute; inset:0; }
   #msg { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:5; max-width:70%; text-align:center; background:rgba(0,0,0,.72); padding:8px 14px; border-radius:8px; font:600 15px/1.35 -apple-system,BlinkMacSystemFont,sans-serif; cursor:pointer; }
   #side { overflow:auto; background:var(--panel); border-left:1px solid var(--line); padding:10px 12px; }
@@ -44,7 +47,7 @@
     .adv { display:none; flex-basis:100%; flex-wrap:wrap; gap:6px; align-items:center; }
     header.showadv .adv { display:flex; }
     #status { flex-basis:100%; font-size:11px; }
-    #list { display:none; }
+    #listwrap { display:none; }
     #viewerwrap { flex:1; min-height:0; }
     #side { position:fixed; left:0; right:0; bottom:0; z-index:20; max-height:58dvh; overflow:auto; border-left:0;
             border-top:1px solid var(--line); transform:translateY(calc(100% - 44px)); transition:transform .2s; padding-top:0; }
@@ -82,8 +85,10 @@
     <button id="save" disabled>Save</button>
     <span id="status" class="dim"></span>
   </header>
-  <div class="grp" data-hide="#list">Gather: scenes</div>
-  <div id="list"></div>
+  <div id="listwrap">
+    <div class="grp" data-hide="#list">Gather: scenes</div>
+    <div id="list"></div>
+  </div>
   <div id="viewerwrap"><div id="viewer"></div><div id="msg">load a tour</div></div>
   <div id="side">
     <div id="sheethandle"></div>
