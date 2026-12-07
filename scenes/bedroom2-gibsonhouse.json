@@ -10,22 +10,6 @@
   ],
   "objects": [
     {
-      "id": "to-landing-gibsonhouse",
-      "label": "Landing Gibsonhouse",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 168.6,
-        "pitch": -16.8
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "landing-gibsonhouse"
-        }
-      ]
-    },
-    {
       "id": "to-bedroom1-gibsonhouse",
       "label": "Bedroom1 Gibsonhouse",
       "type": "portal",
@@ -38,6 +22,22 @@
         {
           "type": "goto",
           "scene": "bedroom1-gibsonhouse"
+        }
+      ]
+    },
+    {
+      "id": "to-landing-gibsonhouse",
+      "label": "Landing Gibsonhouse",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": 167,
+        "pitch": -17.8
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "landing-gibsonhouse"
         }
       ]
     }
