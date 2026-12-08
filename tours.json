@@ -962,6 +962,11 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mackenzie-museum",
+      "name": "Mackenzie Museum",
+      "panoramas": []
     }
   ]
 }
