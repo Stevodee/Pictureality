@@ -1,0 +1,24 @@
+{
+  "id": "img-20261016-115315-00-003-pureshot-8k",
+  "type": "panorama",
+  "coverage": "full",
+  "representations": [
+    {
+      "kind": "equirectangular-jpg",
+      "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_115315_00_003_PureShot-8k.jpg"
+    }
+  ],
+  "orientation": {
+    "bearingOfCenter": 0,
+    "reference": "true",
+    "source": "unset",
+    "confidence": "unset"
+  },
+  "derived": [
+    "converted-from-tours.json"
+  ],
+  "headingReference": "true-north",
+  "panoData": {
+    "poseHeading": 0
+  }
+}
