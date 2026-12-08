@@ -1,0 +1,77 @@
+{
+  "title": "IMG 20261016 122456 00 013 PureShot 8k",
+  "description": "",
+  "media": [
+    {
+      "id": "main",
+      "type": "panorama",
+      "descriptor": "descriptors/img-20261016-122456-00-013-pureshot-8k.json"
+    }
+  ],
+  "objects": [
+    {
+      "id": "to-img-20261016-122618-00-014-pureshot-8k",
+      "label": "IMG 20261016 122618 00 014 PureShot 8k",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 242.5,
+        "pitch": 14.5
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122618-00-014-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-123740-00-016-pureshot-8k",
+      "label": "IMG 20261016 123740 00 016 PureShot 8k",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 234.2,
+        "pitch": 9.9
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-123740-00-016-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-122653-00-015-pureshot-8k",
+      "label": "IMG 20261016 122653 00 015 PureShot 8k",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 230.1,
+        "pitch": 8.2
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122653-00-015-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-122341-00-011-pureshot-8k",
+      "label": "IMG 20261016 122341 00 011 PureShot 8k",
+      "type": "portal",
+      "variant": "stairs",
+      "location": {
+        "yaw": 219.1,
+        "pitch": -25.7
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122341-00-011-pureshot-8k"
+        }
+      ]
+    }
+  ]
+}

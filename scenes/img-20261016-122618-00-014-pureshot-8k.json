@@ -1,0 +1,29 @@
+{
+  "title": "IMG 20261016 122618 00 014 PureShot 8k",
+  "description": "",
+  "media": [
+    {
+      "id": "main",
+      "type": "panorama",
+      "descriptor": "descriptors/img-20261016-122618-00-014-pureshot-8k.json"
+    }
+  ],
+  "objects": [
+    {
+      "id": "to-img-20261016-122456-00-013-pureshot-8k",
+      "label": "IMG 20261016 122456 00 013 PureShot 8k",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 126.1,
+        "pitch": -1.4
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122456-00-013-pureshot-8k"
+        }
+      ]
+    }
+  ]
+}

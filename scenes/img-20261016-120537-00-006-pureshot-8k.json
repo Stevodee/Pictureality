@@ -1,0 +1,45 @@
+{
+  "title": "IMG 20261016 120537 00 006 PureShot 8k",
+  "description": "",
+  "media": [
+    {
+      "id": "main",
+      "type": "panorama",
+      "descriptor": "descriptors/img-20261016-120537-00-006-pureshot-8k.json"
+    }
+  ],
+  "objects": [
+    {
+      "id": "to-img-20261016-120509-00-005-pureshot-8k",
+      "label": "IMG 20261016 120509 00 005 PureShot 8k",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 177.8,
+        "pitch": -5.5
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-120509-00-005-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-120606-00-007-pureshot-8k",
+      "label": "IMG 20261016 120606 00 007 PureShot 8k",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 193.2,
+        "pitch": -17.9
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-120606-00-007-pureshot-8k"
+        }
+      ]
+    }
+  ]
+}
