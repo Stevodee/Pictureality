@@ -95,6 +95,7 @@
     <div class="grp">Edit</div>
     <h3>Orient</h3>
     <div id="cur" class="dim">no pano open</div>
+    <div class="row"><input id="sceneName" placeholder="scene name" style="flex:1" disabled></div>
     <label>Clicked spot: bearing (0–360°)</label>
     <input id="bearing" type="number" step="0.1" min="0" max="360" style="width:100px">
     <span class="row" style="display:inline-flex;margin:0 0 0 6px"><button class="sec" data-b="0">N</button><button class="sec" data-b="90">E</button><button class="sec" data-b="180">S</button><button class="sec" data-b="270">W</button></span>
@@ -261,6 +262,8 @@
     const d = S[id] && S[id].desc;
     const o = d && d.orientation;
     $('cur').title = id; $('cur').textContent = nameOf(id) + (o && o.bearingOfCenter != null ? `  ·  center ${o.bearingOfCenter.toFixed(1)}° (${o.reference}, ${o.source})` : '  ·  no bearing');
+    $('sceneName').value = (S[id] && S[id].sc && S[id].sc.title) || '';
+    $('sceneName').disabled = !S[id];
     renderList(); renderHotspots();
     if (!d || d.coverage !== 'full') { $('msg').textContent = d ? 'partial pano: use orient-viewer.html' : 'descriptor missing'; return; }
     setLabel();
@@ -329,6 +332,16 @@
     };
     if (viewerReady) run(); else pendingDraw = run;
   }
+  // Scene name: stored as the scene's title (the description field, if set, still wins on screen).
+  $('sceneName').addEventListener('input', () => {
+    if (!cur || !S[cur] || !S[cur].sc) return;
+    S[cur].sc.title = $('sceneName').value;
+    dirtyScenes.add(cur);
+    renderList();
+    $('cur').textContent = nameOf(cur) + ($('cur').textContent.includes('·') ? '  ·  ' + $('cur').textContent.split('  ·  ').slice(1).join('  ·  ') : '');
+    status(`${cur}: name changed (not saved yet)`);
+  });
+
   function touchScene() {
     dirtyScenes.add(cur); drawHotspots(); renderHotspots(); validate();
     status(`${cur}: hotspots changed (not saved yet)`);
