@@ -24,6 +24,38 @@
           "scene": "img-20261016-131723-00-018-pureshot-8k"
         }
       ]
+    },
+    {
+      "id": "to-img-20261016-122341-00-011-pureshot-8k",
+      "label": "Main hall",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": -8.8,
+        "pitch": 5
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122341-00-011-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-131723-00-018-pureshot-8k-2",
+      "label": "Exterior right",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": 70.4,
+        "pitch": -8.9
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-131723-00-018-pureshot-8k"
+        }
+      ]
     }
   ]
 }
