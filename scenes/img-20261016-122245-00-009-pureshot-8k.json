@@ -1,5 +1,5 @@
 {
-  "title": "IMG 20261016 122245 00 009 PureShot 8k",
+  "title": "Rear Salon",
   "description": "",
   "media": [
     {
@@ -32,7 +32,7 @@
       "variant": "door",
       "location": {
         "yaw": 121.2,
-        "pitch": -1.0
+        "pitch": -1
       },
       "actions": [
         {
