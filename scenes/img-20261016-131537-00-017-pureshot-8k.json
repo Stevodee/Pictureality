@@ -15,8 +15,8 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 354.8,
-        "pitch": -10.8
+        "yaw": -88,
+        "pitch": -2.2
       },
       "actions": [
         {
@@ -26,13 +26,13 @@
       ]
     },
     {
-      "id": "to-img-20261016-131723-00-018-pureshot-8k",
-      "label": "IMG 20261016 131723 00 018 PureShot 8k",
+      "id": "to-img-20261016-131723-00-018-pureshot-8k-2",
+      "label": "Exterior right",
       "type": "portal",
-      "variant": "door",
+      "variant": "ground",
       "location": {
-        "yaw": 183.6,
-        "pitch": -5
+        "yaw": 86.6,
+        "pitch": -4.6
       },
       "actions": [
         {
