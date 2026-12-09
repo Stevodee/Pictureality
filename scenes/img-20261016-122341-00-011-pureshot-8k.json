@@ -8,5 +8,86 @@
       "descriptor": "descriptors/img-20261016-122341-00-011-pureshot-8k.json"
     }
   ],
-  "objects": []
+  "objects": [
+    {
+      "id": "to-img-20261016-122209-00-008-pureshot-8k",
+      "label": "Front Salon",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": -36.4,
+        "pitch": -1.8
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122209-00-008-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-122245-00-009-pureshot-8k",
+      "label": "Rear Salon",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": -152.3,
+        "pitch": -4
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122245-00-009-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-122410-00-012-pureshot-8k",
+      "label": "Main landing",
+      "type": "portal",
+      "variant": "ground",
+      "location": {
+        "yaw": 175.6,
+        "pitch": -17
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122410-00-012-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-122456-00-013-pureshot-8k",
+      "label": "Second landing",
+      "type": "portal",
+      "variant": "stairs",
+      "location": {
+        "yaw": 168.3,
+        "pitch": 16.8
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-122456-00-013-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-110749-00-002-pureshot-8k-2",
+      "label": "Exterior front",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": -2.5,
+        "pitch": -2.6
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-110749-00-002-pureshot-8k"
+        }
+      ]
+    }
+  ]
 }
