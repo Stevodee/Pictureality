@@ -1,5 +1,5 @@
 {
-  "title": "IMG 20261016 122456 00 013 PureShot 8k",
+  "title": "Second landing",
   "description": "",
   "media": [
     {
@@ -15,7 +15,7 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 242.5,
+        "yaw": 62.5,
         "pitch": 14.5
       },
       "actions": [
@@ -31,7 +31,7 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 234.2,
+        "yaw": 54.2,
         "pitch": 9.9
       },
       "actions": [
@@ -47,7 +47,7 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 230.1,
+        "yaw": 50.1,
         "pitch": 8.2
       },
       "actions": [
@@ -63,7 +63,7 @@
       "type": "portal",
       "variant": "stairs",
       "location": {
-        "yaw": 219.1,
+        "yaw": 39.1,
         "pitch": -25.7
       },
       "actions": [
