@@ -9,7 +9,7 @@
     }
   ],
   "orientation": {
-    "bearingOfCenter": 1.6,
+    "bearingOfCenter": 2.3,
     "reference": "true",
     "source": "manual-landmark",
     "confidence": "measured"
