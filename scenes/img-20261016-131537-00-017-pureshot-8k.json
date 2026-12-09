@@ -1,5 +1,5 @@
 {
-  "title": "IMG 20261016 131537 00 017 PureShot 8k",
+  "title": "Exterior back",
   "description": "",
   "media": [
     {
@@ -32,7 +32,7 @@
       "variant": "door",
       "location": {
         "yaw": 183.6,
-        "pitch": -5.0
+        "pitch": -5
       },
       "actions": [
         {
