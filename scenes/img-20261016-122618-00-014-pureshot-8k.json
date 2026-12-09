@@ -1,5 +1,5 @@
 {
-  "title": "Front bedroom",
+  "title": "Rear bedroom",
   "description": "",
   "media": [
     {
@@ -15,8 +15,8 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 126.1,
-        "pitch": -1.4
+        "yaw": 143.2,
+        "pitch": -3.1
       },
       "actions": [
         {
