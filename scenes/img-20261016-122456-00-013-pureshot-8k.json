@@ -15,29 +15,13 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 35.4,
-        "pitch": 11.7
+        "yaw": 27.4,
+        "pitch": 17.8
       },
       "actions": [
         {
           "type": "goto",
           "scene": "img-20261016-122618-00-014-pureshot-8k"
-        }
-      ]
-    },
-    {
-      "id": "to-img-20261016-123740-00-016-pureshot-8k",
-      "label": "IMG 20261016 123740 00 016 PureShot 8k",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 27.6,
-        "pitch": 17.3
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "img-20261016-123740-00-016-pureshot-8k"
         }
       ]
     },
@@ -70,6 +54,22 @@
         {
           "type": "goto",
           "scene": "img-20261016-122341-00-011-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-123740-00-016-pureshot-8k",
+      "label": "Front bedroom",
+      "type": "portal",
+      "variant": "room",
+      "location": {
+        "yaw": 34.9,
+        "pitch": 10.5
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-123740-00-016-pureshot-8k"
         }
       ]
     }
