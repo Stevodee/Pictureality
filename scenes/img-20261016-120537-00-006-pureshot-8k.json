@@ -15,8 +15,8 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 177.8,
-        "pitch": -5.5
+        "yaw": 92.2,
+        "pitch": -6.4
       },
       "actions": [
         {
@@ -31,8 +31,8 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 193.2,
-        "pitch": -17.9
+        "yaw": 146,
+        "pitch": -4.8
       },
       "actions": [
         {
