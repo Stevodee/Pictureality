@@ -10,28 +10,12 @@
   ],
   "objects": [
     {
-      "id": "to-img-20261016-131723-00-018-pureshot-8k",
-      "label": "IMG 20261016 131723 00 018 PureShot 8k",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 35.5,
-        "pitch": -1.1
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "img-20261016-131723-00-018-pureshot-8k"
-        }
-      ]
-    },
-    {
       "id": "to-img-20261016-115408-00-004-pureshot-8k",
       "label": "IMG 20261016 115408 00 004 PureShot 8k",
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 180.1,
+        "yaw": 90.1,
         "pitch": -20.3
       },
       "actions": [
@@ -47,13 +31,29 @@
       "type": "portal",
       "variant": "door",
       "location": {
-        "yaw": 354.7,
-        "pitch": -0.2
+        "yaw": -84.8,
+        "pitch": -1.3
       },
       "actions": [
         {
           "type": "goto",
           "scene": "img-20261016-122410-00-012-pureshot-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261016-131537-00-017-pureshot-8k",
+      "label": "Exterior back",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": -125.2,
+        "pitch": -1.1
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261016-131537-00-017-pureshot-8k"
         }
       ]
     }
