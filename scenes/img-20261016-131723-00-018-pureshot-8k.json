@@ -26,13 +26,13 @@
       ]
     },
     {
-      "id": "to-img-20261016-131537-00-017-pureshot-8k",
-      "label": "IMG 20261016 131537 00 017 PureShot 8k",
+      "id": "to-img-20261016-131537-00-017-pureshot-8k-2",
+      "label": "Exterior back",
       "type": "portal",
-      "variant": "door",
+      "variant": "ground",
       "location": {
-        "yaw": 197.2,
-        "pitch": -3.8
+        "yaw": 72.6,
+        "pitch": -6.1
       },
       "actions": [
         {
