@@ -86,7 +86,13 @@
     <span id="status" class="dim"></span>
   </header>
   <div id="listwrap">
-    <div class="grp" data-hide="#list">Gather: scenes</div>
+    <div class="grp" data-hide="#list, #newtour">Gather: scenes</div>
+    <div id="newtour">
+      <div class="row"><input id="newId" placeholder="new tour id (e.g. mackenzie-2)" style="flex:1"></div>
+      <div class="row"><input id="newName" placeholder="tour name" style="flex:1"></div>
+      <div class="row"><input id="newFiles" type="file" accept="image/*" multiple style="flex:1"></div>
+      <div class="row"><button id="newBtn" class="sec">Create tour from panoramas</button></div>
+    </div>
     <div id="list"></div>
   </div>
   <div id="viewerwrap"><div id="viewer"></div><div id="msg">load a tour</div></div>
@@ -175,6 +181,74 @@
   }
 
   // ---------- validate (same rules as validate.html) ----------
+// #endregion
+// #region NEW TOUR: create a tour from panoramas (adds files only, never overwrites)
+  const slugOf = name => name.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const readBase64 = file => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result.split(',')[1]);
+    r.onerror = () => reject(new Error('could not read ' + file.name));
+    r.readAsDataURL(file);
+  });
+
+  $('newBtn').addEventListener('click', createTour);
+
+  async function createTour() {
+    TOKEN = $('token').value.trim();
+    if (!TOKEN) return status('paste a token first (kept in memory only)', true);
+    const tourId = $('newId').value.trim().toLowerCase();
+    const tourName = $('newName').value.trim() || tourId;
+    const files = [...($('newFiles').files || [])];
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(tourId)) return status('tour id: lowercase letters, numbers and hyphens only', true);
+    if (!files.length) return status('choose one or more panorama images', true);
+
+    const api = `https://api.github.com/repos/${repoOf()}/contents/`;
+    const H = ghH();
+    const exists = async path => (await fetch(api + path + '?ref=main', { headers: H })).ok;
+    const putNew = async (path, content, msg) => {
+      const p = await fetch(api + path, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, content, branch: 'main' }) });
+      if (!p.ok) throw new Error((await p.json()).message || p.status);
+    };
+    const site = `https://${$('owner').value.trim()}.github.io/${$('repo').value.trim()}/`;
+
+    if (await exists(`tours/${tourId}.json`)) return status(`a tour called "${tourId}" already exists: pick another id`, true);
+
+    const scenes = [];
+    try {
+      for (const f of files) {
+        const name = f.name.replace(/\s+/g, '_');
+        const id = slugOf(name);
+        if (!id) throw new Error('bad file name: ' + f.name);
+        if (await exists(`panos/${name}`)) {
+          status(`${name}: already in panos/, using it`);
+        } else {
+          status(`uploading ${name}…`);
+          await putNew(`panos/${name}`, await readBase64(f), `Add panorama ${name}`);
+        }
+        if (!(await exists(`scenes/${id}.json`))) {
+          const scene = { title: name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), description: '',
+            media: [{ id: 'main', type: 'panorama', descriptor: `descriptors/${id}.json` }], objects: [] };
+          await putNew(`scenes/${id}.json`, b64(JSON.stringify(scene, null, 2)), `New scene ${id}`);
+        }
+        if (!(await exists(`descriptors/${id}.json`))) {
+          const desc = { id, type: 'panorama', coverage: 'full',
+            representations: [{ kind: 'equirectangular-jpg', url: site + 'panos/' + name }],
+            orientation: { bearingOfCenter: 0, reference: 'true', source: 'unset', confidence: 'unset' },
+            derived: ['created-in-admin2'], headingReference: 'true-north', panoData: { poseHeading: 0 } };
+          await putNew(`descriptors/${id}.json`, b64(JSON.stringify(desc, null, 2)), `New descriptor ${id}`);
+        }
+        scenes.push(id);
+      }
+      const tour = { id: tourId, title: tourName, start: scenes[0], scenes };
+      await putNew(`tours/${tourId}.json`, b64(JSON.stringify(tour, null, 2)), `New tour ${tourId}`);
+    } catch (e) {
+      return status(`create stopped: ${e.message}. Files already written stay in the repo; fix and retry.`, true);
+    }
+    status(`created tour ${tourId} with ${scenes.length} scene(s): set bearings in Orient, then Publish`);
+    $('tour').value = tourId;
+    loadTour(tourId).then(validate);
+  }
 // #endregion
 // #region VALIDATE: check the tour before it is saved or published
   function validate() {
