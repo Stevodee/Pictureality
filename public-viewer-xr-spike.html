@@ -198,7 +198,7 @@
         xrHopped = true;
         await loadXRPano(url);            // PSV's fade never finishes inside the headset
       } else {
-        await viewer.setPanorama(url, { position: { yaw: `${yaw}deg`, pitch: '0deg' } });
+        await viewer.setPanorama(url, { transition: false });   // fade only: no turn before or after
       }
     } catch (e) {
       showError(`<b>"${snap.scenes[id].title}" didn't load.</b><br>${e.message || ''}`);
