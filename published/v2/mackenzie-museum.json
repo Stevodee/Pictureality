@@ -1,0 +1,1217 @@
+{
+  "format": "pictureality-snapshot/1",
+  "id": "mackenzie-museum",
+  "title": "Mackenzie Museum",
+  "generatedAt": "2026-12-09T13:43:00.014Z",
+  "tour": {
+    "id": "mackenzie-museum",
+    "title": "Mackenzie Museum",
+    "start": "img-20261016-110749-00-002-pureshot-8k",
+    "scenes": [
+      "img-20261016-110749-00-002-pureshot-8k",
+      "img-20261016-115315-00-003-pureshot-8k",
+      "img-20261016-131537-00-017-pureshot-8k",
+      "img-20261016-131723-00-018-pureshot-8k",
+      "img-20261016-115408-00-004-pureshot-8k",
+      "img-20261016-120509-00-005-pureshot-8k",
+      "img-20261016-120537-00-006-pureshot-8k",
+      "img-20261016-120606-00-007-pureshot-8k",
+      "img-20261016-122209-00-008-pureshot-8k",
+      "img-20261016-122245-00-009-pureshot-8k",
+      "img-20261016-122341-00-011-pureshot-8k",
+      "img-20261016-122410-00-012-pureshot-8k",
+      "img-20261016-122456-00-013-pureshot-8k",
+      "img-20261016-122618-00-014-pureshot-8k",
+      "img-20261016-122653-00-015-pureshot-8k",
+      "img-20261016-123740-00-016-pureshot-8k"
+    ]
+  },
+  "scenes": {
+    "img-20261016-110749-00-002-pureshot-8k": {
+      "title": "Exterior front",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-110749-00-002-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-131723-00-018-pureshot-8k",
+          "label": "IMG 20261016 131723 00 018 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 197.1,
+            "pitch": -9.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-131723-00-018-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122341-00-011-pureshot-8k",
+          "label": "Main hall",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -8.8,
+            "pitch": 5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122341-00-011-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-131723-00-018-pureshot-8k-2",
+          "label": "Exterior right",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 70.4,
+            "pitch": -8.9
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-131723-00-018-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-115315-00-003-pureshot-8k": {
+      "title": "Printshop front",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-115315-00-003-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-115408-00-004-pureshot-8k",
+          "label": "IMG 20261016 115408 00 004 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 90.1,
+            "pitch": -20.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-115408-00-004-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122410-00-012-pureshot-8k",
+          "label": "IMG 20261016 122410 00 012 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -84.8,
+            "pitch": -1.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122410-00-012-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-131537-00-017-pureshot-8k",
+          "label": "Exterior back",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -125.2,
+            "pitch": -1.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-131537-00-017-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-131537-00-017-pureshot-8k": {
+      "title": "Exterior back",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-131537-00-017-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-115315-00-003-pureshot-8k",
+          "label": "IMG 20261016 115315 00 003 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -88,
+            "pitch": -2.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-115315-00-003-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-131723-00-018-pureshot-8k-2",
+          "label": "Exterior right",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 86.6,
+            "pitch": -4.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-131723-00-018-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-131723-00-018-pureshot-8k": {
+      "title": "Exterior right",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-131723-00-018-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-110749-00-002-pureshot-8k",
+          "label": "IMG 20261016 110749 00 002 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 315.6,
+            "pitch": -13.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-110749-00-002-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-131537-00-017-pureshot-8k-2",
+          "label": "Exterior back",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 72.6,
+            "pitch": -6.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-131537-00-017-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-115408-00-004-pureshot-8k": {
+      "title": "Printshop back",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-115408-00-004-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-115315-00-003-pureshot-8k",
+          "label": "IMG 20261016 115315 00 003 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 185.7,
+            "pitch": -16.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-115315-00-003-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-120509-00-005-pureshot-8k": {
+      "title": "Kitchen",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-120509-00-005-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-120606-00-007-pureshot-8k",
+          "label": "IMG 20261016 120606 00 007 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -131.7,
+            "pitch": -3.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120606-00-007-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-120537-00-006-pureshot-8k",
+          "label": "IMG 20261016 120537 00 006 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -89.1,
+            "pitch": -6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120537-00-006-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-120537-00-006-pureshot-8k": {
+      "title": "Dining",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-120537-00-006-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-120509-00-005-pureshot-8k",
+          "label": "IMG 20261016 120509 00 005 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 92.2,
+            "pitch": -6.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120509-00-005-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-120606-00-007-pureshot-8k",
+          "label": "IMG 20261016 120606 00 007 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 146,
+            "pitch": -4.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120606-00-007-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-120606-00-007-pureshot-8k": {
+      "title": "Basement Landing",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-120606-00-007-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-120537-00-006-pureshot-8k",
+          "label": "IMG 20261016 120537 00 006 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 143.7,
+            "pitch": -7.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120537-00-006-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-120509-00-005-pureshot-8k",
+          "label": "IMG 20261016 120509 00 005 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -145.9,
+            "pitch": -5.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120509-00-005-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122410-00-012-pureshot-8k",
+          "label": "IMG 20261016 122410 00 012 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 84.7,
+            "pitch": 6.7
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122410-00-012-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122209-00-008-pureshot-8k": {
+      "title": "Front Salon",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122209-00-008-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122341-00-011-pureshot-8k",
+          "label": "IMG 20261016 122341 00 011 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -166.3,
+            "pitch": 0.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122341-00-011-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122245-00-009-pureshot-8k",
+          "label": "IMG 20261016 122245 00 009 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -88.5,
+            "pitch": -6.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122245-00-009-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122245-00-009-pureshot-8k": {
+      "title": "Rear Salon",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122245-00-009-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122209-00-008-pureshot-8k",
+          "label": "IMG 20261016 122209 00 008 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 91.6,
+            "pitch": -15.2
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122209-00-008-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122341-00-011-pureshot-8k",
+          "label": "IMG 20261016 122341 00 011 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 149.5,
+            "pitch": -1.9
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122341-00-011-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122341-00-011-pureshot-8k": {
+      "title": "Main hall",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122341-00-011-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122209-00-008-pureshot-8k",
+          "label": "Front Salon",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -36.4,
+            "pitch": -1.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122209-00-008-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122245-00-009-pureshot-8k",
+          "label": "Rear Salon",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -152.3,
+            "pitch": -4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122245-00-009-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122410-00-012-pureshot-8k",
+          "label": "Main landing",
+          "type": "portal",
+          "variant": "ground",
+          "location": {
+            "yaw": 175.6,
+            "pitch": -17
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122410-00-012-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122456-00-013-pureshot-8k",
+          "label": "Second landing",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": 168.3,
+            "pitch": 16.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122456-00-013-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-110749-00-002-pureshot-8k-2",
+          "label": "Exterior front",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -2.5,
+            "pitch": -2.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-110749-00-002-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122410-00-012-pureshot-8k": {
+      "title": "Main landing",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122410-00-012-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-115315-00-003-pureshot-8k",
+          "label": "IMG 20261016 115315 00 003 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 87.2,
+            "pitch": 0.4
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-115315-00-003-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-120606-00-007-pureshot-8k",
+          "label": "IMG 20261016 120606 00 007 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -90.4,
+            "pitch": -38
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-120606-00-007-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122341-00-011-pureshot-8k",
+          "label": "IMG 20261016 122341 00 011 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -116.5,
+            "pitch": -19.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122341-00-011-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122456-00-013-pureshot-8k": {
+      "title": "Second landing",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122456-00-013-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122618-00-014-pureshot-8k",
+          "label": "IMG 20261016 122618 00 014 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 27.4,
+            "pitch": 17.8
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122618-00-014-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122653-00-015-pureshot-8k",
+          "label": "IMG 20261016 122653 00 015 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 40.1,
+            "pitch": 7.7
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122653-00-015-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-122341-00-011-pureshot-8k",
+          "label": "IMG 20261016 122341 00 011 PureShot 8k",
+          "type": "portal",
+          "variant": "stairs",
+          "location": {
+            "yaw": 55.7,
+            "pitch": -41.9
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122341-00-011-pureshot-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261016-123740-00-016-pureshot-8k",
+          "label": "Front bedroom",
+          "type": "portal",
+          "variant": "room",
+          "location": {
+            "yaw": 34.9,
+            "pitch": 10.5
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-123740-00-016-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122618-00-014-pureshot-8k": {
+      "title": "Rear bedroom",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122618-00-014-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122456-00-013-pureshot-8k",
+          "label": "IMG 20261016 122456 00 013 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 143.2,
+            "pitch": -3.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122456-00-013-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-122653-00-015-pureshot-8k": {
+      "title": "Utility closet",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-122653-00-015-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122456-00-013-pureshot-8k",
+          "label": "IMG 20261016 122456 00 013 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 138.7,
+            "pitch": -6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122456-00-013-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261016-123740-00-016-pureshot-8k": {
+      "title": "Front bedroom",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261016-123740-00-016-pureshot-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261016-122456-00-013-pureshot-8k",
+          "label": "IMG 20261016 122456 00 013 PureShot 8k",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 44.6,
+            "pitch": 0.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261016-122456-00-013-pureshot-8k"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "descriptors": {
+    "img-20261016-110749-00-002-pureshot-8k": {
+      "id": "img-20261016-110749-00-002-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_110749_00_002_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 272.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-115315-00-003-pureshot-8k": {
+      "id": "img-20261016-115315-00-003-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_115315_00_003_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 182.9,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-131537-00-017-pureshot-8k": {
+      "id": "img-20261016-131537-00-017-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_131537_00_017_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 351.4,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-131723-00-018-pureshot-8k": {
+      "id": "img-20261016-131723-00-018-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_131723_00_018_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 204.3,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-115408-00-004-pureshot-8k": {
+      "id": "img-20261016-115408-00-004-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_115408_00_004_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 268.6,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-120509-00-005-pureshot-8k": {
+      "id": "img-20261016-120509-00-005-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_120509_00_005_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 5.4,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-120537-00-006-pureshot-8k": {
+      "id": "img-20261016-120537-00-006-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_120537_00_006_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 351.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-120606-00-007-pureshot-8k": {
+      "id": "img-20261016-120606-00-007-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_120606_00_007_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 180.9,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122209-00-008-pureshot-8k": {
+      "id": "img-20261016-122209-00-008-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122209_00_008_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 359.3,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122245-00-009-pureshot-8k": {
+      "id": "img-20261016-122245-00-009-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122245_00_009_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 359.1,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122341-00-011-pureshot-8k": {
+      "id": "img-20261016-122341-00-011-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122341_00_011_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 99.5,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122410-00-012-pureshot-8k": {
+      "id": "img-20261016-122410-00-012-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122410_00_012_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 197.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122456-00-013-pureshot-8k": {
+      "id": "img-20261016-122456-00-013-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122456_00_013_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 38.5,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122618-00-014-pureshot-8k": {
+      "id": "img-20261016-122618-00-014-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122618_00_014_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 2.3,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-122653-00-015-pureshot-8k": {
+      "id": "img-20261016-122653-00-015-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_122653_00_015_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 151.8,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261016-123740-00-016-pureshot-8k": {
+      "id": "img-20261016-123740-00-016-pureshot-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://stevodee.github.io/Pictureality/panos/IMG_20261016_123740_00_016_PureShot-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 177,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "converted-from-tours.json"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    }
+  }
+}
