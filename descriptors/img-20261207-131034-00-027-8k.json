@@ -9,10 +9,10 @@
     }
   ],
   "orientation": {
-    "bearingOfCenter": 0,
+    "bearingOfCenter": 305,
     "reference": "true",
-    "source": "unset",
-    "confidence": "unset"
+    "source": "manual-landmark",
+    "confidence": "measured"
   },
   "derived": [
     "created-in-admin2"
