@@ -1,5 +1,5 @@
 {
-  "title": "IMG 20261207 132707 00 030 8k",
+  "title": "Street front",
   "description": "",
   "media": [
     {
@@ -8,5 +8,22 @@
       "descriptor": "descriptors/img-20261207-132707-00-030-8k.json"
     }
   ],
-  "objects": []
+  "objects": [
+    {
+      "id": "to-img-20261207-132513-00-029-8k",
+      "label": "front office",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 179,
+        "pitch": 13.6
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261207-132513-00-029-8k"
+        }
+      ]
+    }
+  ]
 }
