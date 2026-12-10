@@ -171,6 +171,8 @@
   // ---------- load ----------
 // #region GATHER: read the tour and its scenes
   async function loadTour(t) {
+    if ((dirty.size || dirtyScenes.size || tourDirty) && tour && t !== tour &&
+        !confirm(`"${tour}" has unsaved changes. Switching now discards them. Switch anyway?`)) return;
     status('loading…');
     try {
       tourMeta = await J(`tours/${t}.json`); ids = tourMeta.scenes; tour = t; S = {}; dirty.clear(); dirtyScenes.clear(); tourDirty = false;
@@ -419,8 +421,7 @@
     if (!tour) return status('open a tour first', true);
     if (dirty.size || dirtyScenes.size || tourDirty) return status('save your changes first, then delete', true);
     if (await fileExists(`published/v2/${tour}.json`)) return status(`"${tour}" is still published. Unpublish it first, then delete.`, true);
-    const typed = prompt(`Delete the tour "${tour}"? Type its id to confirm. Only the tour list is deleted: its scenes and panoramas stay in the repo.`);
-    if (typed !== tour) return status('delete cancelled', true);
+    if (!confirm(`Are you sure you want to delete "${tour}"? Only the tour list is deleted: its scenes and panoramas stay in the repo.`)) return status('delete cancelled', true);
     const gone = tour;
     try {
       const g = await readJSON(`tours/${gone}.json`);
