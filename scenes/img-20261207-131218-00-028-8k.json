@@ -1,5 +1,5 @@
 {
-  "title": "IMG 20261207 131218 00 028 8k",
+  "title": "Main Gallery",
   "description": "",
   "media": [
     {
@@ -8,5 +8,38 @@
       "descriptor": "descriptors/img-20261207-131218-00-028-8k.json"
     }
   ],
-  "objects": []
+  "objects": [
+    {
+      "id": "to-img-20261207-132513-00-029-8k",
+      "label": "front office",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 17.5,
+        "pitch": -2.1
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261207-132513-00-029-8k"
+        }
+      ]
+    },
+    {
+      "id": "to-img-20261207-131034-00-027-8k",
+      "label": "Map room",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 168.3,
+        "pitch": -0.8
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261207-131034-00-027-8k"
+        }
+      ]
+    }
+  ]
 }
