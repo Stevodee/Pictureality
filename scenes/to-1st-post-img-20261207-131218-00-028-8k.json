@@ -8,38 +8,5 @@
       "descriptor": "descriptors/to-1st-post-img-20261207-131218-00-028-8k.json"
     }
   ],
-  "objects": [
-    {
-      "id": "to-img-20261207-132513-00-029-8k",
-      "label": "front office",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 17.5,
-        "pitch": -2.1
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "to-1st-post-img-20261207-132513-00-029-8k"
-        }
-      ]
-    },
-    {
-      "id": "to-to-1st-post-img-20261207-131034-00-027-8k",
-      "label": "Map room",
-      "type": "portal",
-      "variant": "room",
-      "location": {
-        "yaw": 167.7,
-        "pitch": 0.4
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "to-1st-post-img-20261207-131034-00-027-8k"
-        }
-      ]
-    }
-  ]
+  "objects": []
 }
