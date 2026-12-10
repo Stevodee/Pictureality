@@ -1,0 +1,25 @@
+{
+  "id": "to-1st-post-img-20261207-131218-00-028-8k",
+  "type": "panorama",
+  "coverage": "full",
+  "representations": [
+    {
+      "kind": "equirectangular-jpg",
+      "url": "https://Stevodee.github.io/Pictureality/panos/IMG_20261207_131218_00_028-8k.jpg"
+    }
+  ],
+  "orientation": {
+    "bearingOfCenter": 186.2,
+    "reference": "true",
+    "source": "manual-landmark",
+    "confidence": "measured"
+  },
+  "derived": [
+    "created-in-admin2",
+    "copied-from-first-post-office"
+  ],
+  "headingReference": "true-north",
+  "panoData": {
+    "poseHeading": 0
+  }
+}
