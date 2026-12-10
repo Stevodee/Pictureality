@@ -93,6 +93,8 @@
       <div class="row"><input id="newName" placeholder="tour name" style="flex:1"></div>
       <div class="row"><input id="newFiles" type="file" accept="image/*" multiple style="flex:1"></div>
       <div class="row"><button id="newBtn" class="sec">Create tour from panoramas</button></div>
+      <div class="row"><button id="libBtn" class="sec">Show panos in repo</button> <button id="remBtn" class="sec" disabled>Remove scene from tour</button></div>
+      <div id="libList"></div>
     </div>
     <div id="list"></div>
   </div>
@@ -253,6 +255,94 @@
     loadTour(tourId).then(validate);
   }
 // #endregion
+// #region LIBRARY: reuse panoramas already in the repo, and remove scenes from a tour
+  const pagesBase = () => `https://${$('owner').value.trim()}.github.io/${$('repo').value.trim()}/`;
+  const contentsUrl = path => `https://api.github.com/repos/${repoOf()}/contents/${path}?ref=main`;
+  const fileExists = async path => (await fetch(contentsUrl(path), { headers: ghH() })).ok;
+  const readJSON = async path => {
+    const r = await fetch(contentsUrl(path), { headers: ghH() });
+    if (!r.ok) throw new Error(`read ${path}: HTTP ${r.status}`);
+    const j = await r.json();
+    return { sha: j.sha, data: JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) };
+  };
+  const writeJSON = async (path, data, msg) => {
+    const body = { message: msg, content: b64(JSON.stringify(data, null, 2) + '\n'), branch: 'main' };
+    const r0 = await fetch(contentsUrl(path), { headers: ghH() });
+    if (r0.ok) body.sha = (await r0.json()).sha;
+    const p = await fetch(`https://api.github.com/repos/${repoOf()}/contents/${path}`, {
+      method: 'PUT', headers: { ...ghH(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!p.ok) throw new Error((await p.json()).message || p.status);
+  };
+  const needToken = () => {
+    TOKEN = $('token').value.trim();
+    if (!TOKEN) { status('paste a token first (kept in memory only)', true); return false; }
+    return true;
+  };
+
+  $('libBtn').addEventListener('click', async () => {
+    status('reading panos/…');
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repoOf()}/contents/panos?ref=main`,
+        { headers: { Accept: 'application/vnd.github+json', ...(TOKEN ? ghH() : {}) } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const files = (await r.json()).filter(f => f.type === 'file' && /\.(jpe?g|png)$/i.test(f.name));
+      const box = $('libList');
+      box.innerHTML = '';
+      for (const f of files) {
+        const b = document.createElement('button');
+        b.className = 'sec'; b.textContent = f.name;
+        b.style.cssText = 'margin:2px; font-size:11px;';
+        b.onclick = () => addExistingPano(f.name);
+        box.appendChild(b);
+      }
+      status(`${files.length} panoramas in panos/. Tap one to add it to ${tour || 'the open tour'}`);
+    } catch (e) { status(`could not read panos/: ${e.message}`, true); }
+  });
+
+  async function addExistingPano(name) {
+    if (!needToken()) return;
+    if (!tour) return status('open a tour first', true);
+    const id = slugOf(name);
+    try {
+      if (!(await fileExists(`scenes/${id}.json`))) {
+        const title = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+        await writeJSON(`scenes/${id}.json`, { title, description: '',
+          media: [{ id: 'main', type: 'panorama', descriptor: `descriptors/${id}.json` }], objects: [] },
+          `Scene ${id} from library`);
+      }
+      if (!(await fileExists(`descriptors/${id}.json`))) {
+        await writeJSON(`descriptors/${id}.json`, { id, type: 'panorama', coverage: 'full',
+          representations: [{ kind: 'equirectangular-jpg', url: pagesBase() + 'panos/' + name }],
+          orientation: { bearingOfCenter: 0, reference: 'true', source: 'unset', confidence: 'unset' },
+          derived: ['added-from-library'], headingReference: 'true-north', panoData: { poseHeading: 0 } },
+          `Descriptor ${id} from library`);
+      }
+      const t = await readJSON(`tours/${tour}.json`);
+      if (!t.data.scenes.includes(id)) t.data.scenes.push(id);
+      if (!t.data.start) t.data.start = id;
+      await writeJSON(`tours/${tour}.json`, t.data, `Add ${id} to ${tour}`);
+      await loadTour(tour);
+      status(`added ${id} to ${tour}`);
+    } catch (e) { status(`add failed: ${e.message}`, true); }
+  }
+
+  $('remBtn').addEventListener('click', async () => {
+    if (!needToken()) return;
+    if (!cur || !tour) return status('open a scene first', true);
+    const id = cur;
+    if (!confirm(`Remove "${nameOf(id)}" from ${tour}? Its files stay in the repo.`)) return;
+    try {
+      const t = await readJSON(`tours/${tour}.json`);
+      t.data.scenes = t.data.scenes.filter(x => x !== id);
+      if (t.data.start === id) t.data.start = t.data.scenes[0] || '';
+      await writeJSON(`tours/${tour}.json`, t.data, `Remove ${id} from ${tour}`);
+      dirtyScenes.delete(id);
+      cur = null;
+      await loadTour(tour);
+      status(`removed ${id} from ${tour}`);
+    } catch (e) { status(`remove failed: ${e.message}`, true); }
+  });
+// #endregion
 // #region VALIDATE: check the tour before it is saved or published
   function validate() {
     const F = { error: [], warn: [], info: [] };
@@ -343,6 +433,7 @@
     $('sceneName').value = (S[id] && S[id].sc && S[id].sc.title) || '';
     $('sceneName').disabled = !S[id];
     $('rotBtn').disabled = !S[id];
+    $('remBtn').disabled = !S[id];
     $('rotDeg').value = '';
     renderList(); renderHotspots();
     if (!d || d.coverage !== 'full') { $('msg').textContent = d ? 'partial pano: use orient-viewer.html' : 'descriptor missing'; return; }
