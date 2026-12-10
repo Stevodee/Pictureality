@@ -94,6 +94,7 @@
       <div class="row"><input id="newFiles" type="file" accept="image/*" multiple style="flex:1"></div>
       <div class="row"><button id="newBtn" class="sec">Create tour from panoramas</button></div>
       <div class="row"><button id="libBtn" class="sec">Show panos in repo</button> <button id="inTourBtn" class="sec">Panos in tour</button> <button id="remBtn" class="sec" disabled>Remove scene from tour</button></div>
+      <div class="row"><button id="dupBtn" class="sec">Duplicate open tour</button> <button id="delBtn" class="sec">Delete open tour</button></div>
       <div id="libList" style="max-height:40vh; overflow-y:auto; margin-top:4px;"></div>
     </div>
     <div id="list"></div>
@@ -371,6 +372,67 @@
     }
     status(`${ids.length} panos in ${tour}. Tap one to open it.`);
   });
+  // Duplicate: copies the open tour's scenes and descriptors under new ids, so the copy can be edited without touching the original.
+  $('dupBtn').addEventListener('click', duplicateTour);
+  async function duplicateTour() {
+    if (!needToken()) return;
+    if (!tour) return status('open a tour first', true);
+    if (dirty.size || dirtyScenes.size || tourDirty) return status('save your changes first, then duplicate', true);
+    const newId = $('newId').value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    $('newId').value = newId;
+    const newName = $('newName').value.trim() || newId;
+    if (!newId || newId === tour) return status('type a new tour id in the new tour id box', true);
+    if (await fileExists(`tours/${newId}.json`)) return status(`a tour called "${newId}" already exists`, true);
+
+    const map = Object.fromEntries(ids.map(id => [id, `${newId}-${id}`]));
+    try {
+      for (const id of ids) {
+        const newScene = map[id];
+        if (await fileExists(`scenes/${newScene}.json`) || await fileExists(`descriptors/${newScene}.json`))
+          throw new Error(`${newScene} already exists`);
+        status(`copying ${id}…`);
+        const sc = (await readJSON(`scenes/${id}.json`)).data;
+        const desc = (await readJSON(`descriptors/${id}.json`)).data;
+        sc.objects = (sc.objects || [])
+          .filter(o => (o.actions || []).every(a => a.type !== 'goto' || map[a.scene]))
+          .map(o => ({ ...o, actions: (o.actions || []).map(a => a.type === 'goto' ? { ...a, scene: map[a.scene] } : a) }));
+        if (sc.media && sc.media[0]) sc.media[0].descriptor = `descriptors/${newScene}.json`;
+        desc.id = newScene;
+        desc.derived = [...(desc.derived || []), `copied-from-${tour}`];
+        await writeJSON(`scenes/${newScene}.json`, sc, `Copy ${id} for ${newId}`);
+        await writeJSON(`descriptors/${newScene}.json`, desc, `Copy descriptor ${id} for ${newId}`);
+      }
+      const start = map[tourMeta && tourMeta.start] || map[ids[0]] || '';
+      await writeJSON(`tours/${newId}.json`, { id: newId, title: newName, start, scenes: ids.map(id => map[id]) },
+        `New tour ${newId} (copy of ${tour})`);
+    } catch (e) {
+      return status(`duplicate stopped: ${e.message}. Files already copied stay in the repo; try another id.`, true);
+    }
+    status(`duplicated ${tour} as ${newId} (${ids.length} scenes)`);
+    loadTour(newId).then(validate);
+  }
+
+  // Delete: removes only the tour list. Scenes and panoramas stay in the repo, since other tours may use them.
+  $('delBtn').addEventListener('click', deleteTour);
+  async function deleteTour() {
+    if (!needToken()) return;
+    if (!tour) return status('open a tour first', true);
+    if (dirty.size || dirtyScenes.size || tourDirty) return status('save your changes first, then delete', true);
+    if (await fileExists(`published/v2/${tour}.json`)) return status(`"${tour}" is still published. Unpublish it first, then delete.`, true);
+    const typed = prompt(`Delete the tour "${tour}"? Type its id to confirm. Only the tour list is deleted: its scenes and panoramas stay in the repo.`);
+    if (typed !== tour) return status('delete cancelled', true);
+    const gone = tour;
+    try {
+      const g = await readJSON(`tours/${gone}.json`);
+      const r = await fetch(`https://api.github.com/repos/${repoOf()}/contents/tours/${gone}.json`, {
+        method: 'DELETE', headers: { ...ghH(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `Delete tour ${gone}`, sha: g.sha, branch: 'main' }) });
+      if (!r.ok) throw new Error((await r.json()).message || r.status);
+    } catch (e) { return status(`delete failed: ${e.message}`, true); }
+    tour = ''; ids = []; S = {}; cur = null; tourMeta = null;
+    renderList();
+    status(`deleted tour ${gone}. Its scenes and panoramas are still in the repo.`);
+  }
 // #endregion
 // #region VALIDATE: check the tour before it is saved or published
   function validate() {
