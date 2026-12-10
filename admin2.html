@@ -61,6 +61,7 @@
   }
   .hs svg { width:100%; height:100%; padding:6px; box-sizing:border-box; fill:none; stroke:#1a1206; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .grp { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin:10px 0 2px; }
+  #viewer .psv-loader-canvas { display: none !important; }   /* no spinning ring while a pano loads */
 </style>
 <script type="importmap">
 { "imports": {
@@ -196,7 +197,9 @@
   async function createTour() {
     TOKEN = $('token').value.trim();
     if (!TOKEN) return status('paste a token first (kept in memory only)', true);
-    const tourId = $('newId').value.trim().toLowerCase();
+    // Clean what was typed: phone keyboards turn hyphens into other dashes and add spaces.
+    const tourId = $('newId').value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    $('newId').value = tourId;
     const tourName = $('newName').value.trim() || tourId;
     const files = [...($('newFiles').files || [])];
     if (!/^[a-z0-9][a-z0-9-]*$/.test(tourId)) return status('tour id: lowercase letters, numbers and hyphens only', true);
@@ -371,7 +374,10 @@
           movingIdx = null; touchScene();
         }
       });
-    } else viewer.setPanorama(url, yaw != null ? { position: { yaw: yaw + 'deg', pitch: '0deg' } } : undefined);
+    } else {
+      viewer.rotate(viewer.getPosition());          // stop any drag momentum
+      viewer.setPanorama(url, { transition: false });   // fade only: no turn before or after
+    }
     drawHotspots();
   }
 
