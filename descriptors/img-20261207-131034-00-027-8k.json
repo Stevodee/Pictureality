@@ -1,0 +1,24 @@
+{
+  "id": "img-20261207-131034-00-027-8k",
+  "type": "panorama",
+  "coverage": "full",
+  "representations": [
+    {
+      "kind": "equirectangular-jpg",
+      "url": "https://Stevodee.github.io/Pictureality/panos/IMG_20261207_131034_00_027-8k.jpg"
+    }
+  ],
+  "orientation": {
+    "bearingOfCenter": 0,
+    "reference": "true",
+    "source": "unset",
+    "confidence": "unset"
+  },
+  "derived": [
+    "created-in-admin2"
+  ],
+  "headingReference": "true-north",
+  "panoData": {
+    "poseHeading": 0
+  }
+}
