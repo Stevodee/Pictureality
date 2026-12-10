@@ -26,12 +26,12 @@
       ]
     },
     {
-      "id": "to-img-20261207-131034-00-027-8k",
+      "id": "to-to-1st-post-img-20261207-131034-00-027-8k",
       "label": "Map room",
       "type": "portal",
-      "variant": "door",
+      "variant": "room",
       "location": {
-        "yaw": 168.3,
+        "yaw": 167.7,
         "pitch": 0.4
       },
       "actions": [
