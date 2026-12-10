@@ -1,0 +1,29 @@
+{
+  "title": "Map room",
+  "description": "",
+  "media": [
+    {
+      "id": "main",
+      "type": "panorama",
+      "descriptor": "descriptors/to-1st-post-img-20261207-131034-00-027-8k.json"
+    }
+  ],
+  "objects": [
+    {
+      "id": "to-img-20261207-131218-00-028-8k",
+      "label": "Main Gallery",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": -124.7,
+        "pitch": -0.9
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "to-1st-post-img-20261207-131218-00-028-8k"
+        }
+      ]
+    }
+  ]
+}
