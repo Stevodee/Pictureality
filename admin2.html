@@ -93,7 +93,7 @@
       <div class="row"><input id="newName" placeholder="tour name" style="flex:1"></div>
       <div class="row"><input id="newFiles" type="file" accept="image/*" multiple style="flex:1"></div>
       <div class="row"><button id="newBtn" class="sec">Create tour from panoramas</button></div>
-      <div class="row"><button id="libBtn" class="sec">Show panos in repo</button> <button id="remBtn" class="sec" disabled>Remove scene from tour</button></div>
+      <div class="row"><button id="libBtn" class="sec">Show panos in repo</button> <button id="inTourBtn" class="sec">Panos in tour</button> <button id="remBtn" class="sec" disabled>Remove scene from tour</button></div>
       <div id="libList" style="max-height:40vh; overflow-y:auto; margin-top:4px;"></div>
     </div>
     <div id="list"></div>
@@ -163,6 +163,7 @@
   let viewerReady = false, pendingDraw = null, arrivalFor = null;
   const dirtyScenes = new Set();
   const dirty = new Set();
+  let tourMeta = null, tourDirty = false;   // tour file as loaded, and unsaved scene-list changes
 
   const status = (m, bad) => { $('status').textContent = m; $('status').style.color = bad ? 'var(--bad)' : 'var(--dim)'; };
 
@@ -171,7 +172,7 @@
   async function loadTour(t) {
     status('loading…');
     try {
-      ids = (await J(`tours/${t}.json`)).scenes; tour = t; S = {}; dirty.clear(); dirtyScenes.clear();
+      tourMeta = await J(`tours/${t}.json`); ids = tourMeta.scenes; tour = t; S = {}; dirty.clear(); dirtyScenes.clear(); tourDirty = false;
       for (const id of ids) {
         let sc = null, desc = null;
         try { sc = await J(`scenes/${id}.json`); desc = await J(sc.media[0].descriptor); } catch (e) {}
@@ -290,9 +291,13 @@
       box.innerHTML = '';
       for (const f of files) {
         const b = document.createElement('button');
-        b.className = 'sec'; b.textContent = f.name;
+        const fid = slugOf(f.name);
+        const inTour = ids.includes(fid);
+        b.className = 'sec';
+        b.textContent = inTour && S[fid] ? `${nameOf(fid)}  ✓ in tour` : f.name;
+        b.title = f.name + ' (double-click to add)';
         b.style.cssText = 'margin:2px; font-size:11px;';
-        b.onclick = () => addExistingPano(f.name);
+        b.ondblclick = () => addExistingPano(f.name);
         box.appendChild(b);
       }
       status(`${files.length} panoramas in panos/. Tap one to add it to ${tour || 'the open tour'}`);
@@ -303,6 +308,7 @@
     if (!needToken()) return;
     if (!tour) return status('open a tour first', true);
     const id = slugOf(name);
+    if (ids.includes(id)) return status(`${id} is already in this tour`, true);
     try {
       if (!(await fileExists(`scenes/${id}.json`))) {
         const title = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
@@ -317,30 +323,53 @@
           derived: ['added-from-library'], headingReference: 'true-north', panoData: { poseHeading: 0 } },
           `Descriptor ${id} from library`);
       }
-      const t = await readJSON(`tours/${tour}.json`);
-      if (!t.data.scenes.includes(id)) t.data.scenes.push(id);
-      if (!t.data.start) t.data.start = id;
-      await writeJSON(`tours/${tour}.json`, t.data, `Add ${id} to ${tour}`);
-      await loadTour(tour);
-      status(`added ${id} to ${tour}`);
+      const sc = (await readJSON(`scenes/${id}.json`)).data;
+      const desc = (await readJSON(`descriptors/${id}.json`)).data;
+      S[id] = { sc, desc, path: `descriptors/${id}.json` };
+      ids.push(id);
+      tourDirty = true;
+      renderList();
+      status(`added ${id}. Press Save to add it to ${tour}.`);
     } catch (e) { status(`add failed: ${e.message}`, true); }
   }
 
-  $('remBtn').addEventListener('click', async () => {
-    if (!needToken()) return;
-    if (!cur || !tour) return status('open a scene first', true);
+  // Remove: only changes the tour in memory. Links to the removed scene are cleared too.
+  $('remBtn').addEventListener('click', () => {
+    if (!cur) return status('open a scene first', true);
     const id = cur;
-    if (!confirm(`Remove "${nameOf(id)}" from ${tour}? Its files stay in the repo.`)) return;
-    try {
-      const t = await readJSON(`tours/${tour}.json`);
-      t.data.scenes = t.data.scenes.filter(x => x !== id);
-      if (t.data.start === id) t.data.start = t.data.scenes[0] || '';
-      await writeJSON(`tours/${tour}.json`, t.data, `Remove ${id} from ${tour}`);
-      dirtyScenes.delete(id);
-      cur = null;
-      await loadTour(tour);
-      status(`removed ${id} from ${tour}`);
-    } catch (e) { status(`remove failed: ${e.message}`, true); }
+    if (!confirm(`Remove "${nameOf(id)}" from this tour? Press Save to apply. Its files stay in the repo.`)) return;
+    ids = ids.filter(x => x !== id);
+    delete S[id];
+    dirtyScenes.delete(id); dirty.delete(id);
+    let cleared = 0;
+    for (const other of Object.keys(S)) {
+      const sc = S[other] && S[other].sc;
+      if (!sc || !sc.objects) continue;
+      const before = sc.objects.length;
+      sc.objects = sc.objects.filter(o => !(o.actions || []).some(a => a.type === 'goto' && a.scene === id));
+      if (sc.objects.length !== before) { cleared += before - sc.objects.length; dirtyScenes.add(other); }
+    }
+    tourDirty = true;
+    cur = null;
+    if (ids.length) open(ids[0]); else renderList();
+    status(`removed ${id}; ${cleared} link(s) to it cleared. Press Save to apply.`);
+  });
+
+  // Panos in tour: lists the scenes in the open tour; tap one to open it.
+  $('inTourBtn').addEventListener('click', () => {
+    if (!tour) return status('open a tour first', true);
+    const box = $('libList');
+    box.innerHTML = '';
+    for (const id of ids) {
+      const b = document.createElement('button');
+      b.className = 'sec';
+      b.textContent = S[id] ? nameOf(id) : id;
+      b.title = id;
+      b.style.cssText = 'margin:2px; font-size:11px;';
+      b.onclick = () => open(id);
+      box.appendChild(b);
+    }
+    status(`${ids.length} panos in ${tour}. Tap one to open it.`);
   });
 // #endregion
 // #region VALIDATE: check the tour before it is saved or published
@@ -589,6 +618,14 @@
         done++; status(`saved ${done}…`);
       } catch (e) { status(`${id}: save failed: ${e.message}`, true); renderList(); return; }
     }
+    if (tourDirty && tourMeta) {
+      try {
+        tourMeta.scenes = [...ids];
+        if (!ids.includes(tourMeta.start)) tourMeta.start = ids[0] || '';
+        await put(`tours/${tour}.json`, tourMeta, `Update scene list: ${tour}`);
+        tourDirty = false; done++;
+      } catch (e) { status(`tour list: save failed: ${e.message}`, true); renderList(); return; }
+    }
     renderList(); status(`saved ${done} file(s) to GitHub (your local folder is unchanged)`);
   }
 
@@ -610,7 +647,7 @@
   async function publishTour() {
     if (!tour) return pubMsg('load a tour first', true);
     if (!TOKEN) return pubMsg('paste a token first', true);
-    if (dirty.size || dirtyScenes.size) return pubMsg('save your changes first; publish reads saved state', true);
+    if (dirty.size || dirtyScenes.size || tourDirty) return pubMsg('save your changes first; publish reads saved state', true);
     pubMsg('checking saved state…');
     try {
       const r = await buildSnapshot(tour, readSaved);
@@ -656,7 +693,7 @@
   $('prev').onclick = () => { const i = ids.indexOf(cur); if (i > 0) open(ids[i - 1]); };
   $('next').onclick = () => { const i = ids.indexOf(cur); if (i >= 0 && i < ids.length - 1) open(ids[i + 1]); };
   document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { $('bearing').value = b.dataset.b; });
-  document.addEventListener('input', () => { $('save').disabled = dirty.size === 0 && dirtyScenes.size === 0; });
+  document.addEventListener('input', () => { $('save').disabled = dirty.size === 0 && dirtyScenes.size === 0 && !tourDirty; });
   const q = new URLSearchParams(location.search).get('t');
   if (q) { $('tour').value = q; $('load').click(); }
   $('menubtn').onclick = () => document.querySelector('header').classList.toggle('showadv');
@@ -666,7 +703,7 @@
   $('mnext').onclick = () => $('next').click();
   if (!q) document.querySelector('header').classList.add('showadv');
   setInterval(() => {
-    const n = dirty.size + dirtyScenes.size;
+    const n = dirty.size + dirtyScenes.size + (tourDirty ? 1 : 0);
     $('save').disabled = n === 0;
     $('sheethandle').textContent = (cur ? nameOf(cur) : 'no pano') + (picked ? ' · spot picked' : ' · tap the pano') + (n ? ` · ${n} unsaved` : '') + '   ▲';
   }, 500);
