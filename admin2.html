@@ -62,6 +62,15 @@
   .hs svg { width:100%; height:100%; padding:6px; box-sizing:border-box; fill:none; stroke:#1a1206; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .grp { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin:10px 0 2px; }
   #viewer .psv-loader-canvas { display: none !important; }   /* no spinning ring while a pano loads */
+  #mobmenu { display:none; }
+  @media (max-width: 800px) {
+    #mobmenu.open { display:flex; flex-direction:column; gap:6px; position:fixed; top:56px; left:8px; right:8px; z-index:40;
+                    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px; }
+    #mobmenu button { min-height:46px; font-size:16px; text-align:left; }
+    body.show-lib #listwrap { display:flex; position:fixed; top:52px; left:0; right:0; bottom:0; z-index:30;
+                              background:var(--panel); padding:10px; overflow:auto; }
+    body.show-lib #list { max-height:none; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -86,6 +95,13 @@
     <button id="save" disabled>Save</button>
     <span id="status" class="dim"></span>
   </header>
+<nav id="mobmenu">
+  <button class="sec" data-act="tour">Tour: open or load</button>
+  <button class="sec" data-act="lib">Scenes, library, new tour</button>
+  <button class="sec" data-act="edit">Edit this scene</button>
+  <button class="sec" data-act="save">Save</button>
+  <button class="sec" data-act="publish">Publish</button>
+</nav>
   <div id="listwrap">
     <div class="grp" data-hide="#list, #newtour">Gather: scenes</div>
     <div id="newtour">
@@ -759,7 +775,20 @@
   document.addEventListener('input', () => { $('save').disabled = dirty.size === 0 && dirtyScenes.size === 0 && !tourDirty; });
   const q = new URLSearchParams(location.search).get('t');
   if (q) { $('tour').value = q; $('load').click(); }
-  $('menubtn').onclick = () => document.querySelector('header').classList.toggle('showadv');
+  $('menubtn').onclick = () => $('mobmenu').classList.toggle('open');
+  $('mobmenu').addEventListener('click', e => {
+    const act = e.target.dataset && e.target.dataset.act;
+    if (!act) return;
+    $('mobmenu').classList.remove('open');
+    if (act === 'tour') document.querySelector('header').classList.toggle('showadv');
+    if (act === 'lib') document.body.classList.toggle('show-lib');
+    if (act === 'edit') $('side').classList.add('open');
+    if (act === 'save') $('save').click();
+    if (act === 'publish') {
+      const b = [...document.querySelectorAll('button')].find(x => /^publish$/i.test(x.textContent.trim()));
+      if (b) b.click(); else status('publish button not found', true);
+    }
+  });
   $('sheethandle').onclick = () => $('side').classList.toggle('open');
   $('pano').onchange = () => open($('pano').value);
   $('mprev').onclick = () => $('prev').click();
