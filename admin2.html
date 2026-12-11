@@ -63,6 +63,7 @@
   .grp { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin:10px 0 2px; }
   #viewer .psv-loader-canvas { display: none !important; }   /* no spinning ring while a pano loads */
   #mobmenu { display:none; }
+  .panelclose { display:none; }
   @media (max-width: 800px) {
     #mobmenu.open { display:flex; flex-direction:column; gap:6px; position:fixed; top:56px; left:8px; right:8px; z-index:40;
                     background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px; }
@@ -70,6 +71,10 @@
     body.show-lib #listwrap { display:flex; position:fixed; top:52px; left:0; right:0; bottom:0; z-index:30;
                               background:var(--panel); padding:10px; overflow:auto; }
     body.show-lib #list { max-height:none; }
+    body.show-lib #listwrap, body.show-edit #side { position:fixed; top:0; left:0; right:0; bottom:0; z-index:30;
+      background:var(--panel); padding:12px; overflow:auto; max-height:none; transform:none; border:0; }
+    body.show-lib #listwrap { display:flex; }
+    body.show-lib .panelclose, body.show-edit .panelclose { display:inline-flex; min-height:44px; margin-bottom:8px; }
   }
 </style>
 <script type="importmap">
@@ -103,6 +108,7 @@
   <button class="sec" data-act="publish">Publish</button>
 </nav>
   <div id="listwrap">
+    <button class="sec panelclose" data-close>&#10005; Close</button>
     <div class="grp" data-hide="#list, #newtour">Gather: scenes</div>
     <div id="newtour">
       <div class="row"><input id="newId" placeholder="new tour id (e.g. mackenzie-2)" style="flex:1"></div>
@@ -117,6 +123,7 @@
   </div>
   <div id="viewerwrap"><div id="viewer"></div><div id="msg">load a tour</div></div>
   <div id="side">
+    <button class="sec panelclose" data-close>&#10005; Close</button>
     <div id="sheethandle"></div>
     <div class="grp">Edit</div>
     <h3>Orient</h3>
@@ -776,13 +783,15 @@
   const q = new URLSearchParams(location.search).get('t');
   if (q) { $('tour').value = q; $('load').click(); }
   $('menubtn').onclick = () => $('mobmenu').classList.toggle('open');
+  document.querySelectorAll('.panelclose').forEach(b => b.addEventListener('click',
+    () => document.body.classList.remove('show-lib', 'show-edit')));
   $('mobmenu').addEventListener('click', e => {
     const act = e.target.dataset && e.target.dataset.act;
     if (!act) return;
     $('mobmenu').classList.remove('open');
     if (act === 'tour') document.querySelector('header').classList.toggle('showadv');
     if (act === 'lib') document.body.classList.toggle('show-lib');
-    if (act === 'edit') $('side').classList.add('open');
+    if (act === 'edit') document.body.classList.add('show-edit');
     if (act === 'save') $('save').click();
     if (act === 'publish') {
       const b = [...document.querySelectorAll('button')].find(x => /^publish$/i.test(x.textContent.trim()));
