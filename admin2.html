@@ -97,14 +97,13 @@
     token <input id="token" type="password" size="14" placeholder="only needed to save">
     <select id="source"><option value="github">read from GitHub</option><option value="local">read from this server</option></select></span>
     <span class="mobonly nav"><button id="mprev" class="sec">&#9664;</button><select id="pano"></select><button id="mnext" class="sec">&#9654;</button></span>
-    <button id="save" disabled>Save</button>
+    <button id="save" disabled>Save</button> <span id="unsaved" class="dim"></span>
     <span id="status" class="dim"></span>
   </header>
 <nav id="mobmenu">
   <button class="sec" data-act="tour">Tour: open or load</button>
   <button class="sec" data-act="lib">Scenes, library, new tour</button>
   <button class="sec" data-act="edit">Edit this scene</button>
-  <button class="sec" data-act="save">Save</button>
   <button class="sec" data-act="publish">Publish</button>
 </nav>
   <div id="listwrap">
@@ -682,18 +681,28 @@
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
 // #endregion
 // #region PUBLISH: save to GitHub and publish the snapshot
+  let saving = false;
   async function save() {
+    if (saving) return;
+    saving = true;
+    try { await saveChanges(); } finally { saving = false; }
+  }
+  async function saveChanges() {
     TOKEN = $('token').value.trim();
     if (!TOKEN) { status('paste a token first (kept in memory only)', true); return; }
     const base = `https://api.github.com/repos/${$('owner').value.trim()}/${$('repo').value.trim()}/contents/`;
     const H = { Authorization: 'token ' + TOKEN, Accept: 'application/vnd.github+json' };
     const put = async (path, obj, msg) => {
-      const g = await fetch(base + path, { headers: H });
-      if (!g.ok) throw new Error('read ' + g.status + (g.status === 401 || g.status === 403 ? ' (token rejected)' : ''));
-      const sha = (await g.json()).sha;
-      const p = await fetch(base + path, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg, content: b64(JSON.stringify(obj, null, 2)), sha, branch: 'main' }) });
-      if (!p.ok) throw new Error((await p.json()).message || p.status);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const g = await fetch(base + path, { headers: H });
+        if (!g.ok) throw new Error('read ' + g.status + (g.status === 401 || g.status === 403 ? ' (token rejected)' : ''));
+        const sha = (await g.json()).sha;
+        const p = await fetch(base + path, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg, content: b64(JSON.stringify(obj, null, 2)), sha, branch: 'main' }) });
+        if (p.ok) return;
+        if (p.status !== 409) throw new Error((await p.json()).message || p.status);
+      }
+      throw new Error('the file changed on GitHub during the save; press Save again');
     };
     const jobs = [...[...dirty].map(id => ['d', id]), ...[...dirtyScenes].map(id => ['s', id])];
     let done = 0;
@@ -792,7 +801,6 @@
     if (act === 'tour') document.querySelector('header').classList.toggle('showadv');
     if (act === 'lib') document.body.classList.toggle('show-lib');
     if (act === 'edit') document.body.classList.add('show-edit');
-    if (act === 'save') $('save').click();
     if (act === 'publish') {
       const b = [...document.querySelectorAll('button')].find(x => /^publish$/i.test(x.textContent.trim()));
       if (b) b.click(); else status('publish button not found', true);
@@ -806,6 +814,7 @@
   setInterval(() => {
     const n = dirty.size + dirtyScenes.size + (tourDirty ? 1 : 0);
     $('save').disabled = n === 0;
+    $('unsaved').textContent = n ? `${n} unsaved` : '';
     $('sheethandle').textContent = (cur ? nameOf(cur) : 'no pano') + (picked ? ' · spot picked' : ' · tap the pano') + (n ? ` · ${n} unsaved` : '') + '   ▲';
   }, 500);
 // #endregion
