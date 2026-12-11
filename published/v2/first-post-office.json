@@ -1,0 +1,265 @@
+{
+  "format": "pictureality-snapshot/1",
+  "id": "first-post-office",
+  "title": "first-post-office",
+  "generatedAt": "2026-12-11T14:19:17.241Z",
+  "tour": {
+    "id": "first-post-office",
+    "title": "first-post-office",
+    "start": "img-20261207-131218-00-028-8k",
+    "scenes": [
+      "img-20261207-131218-00-028-8k",
+      "img-20261207-132513-00-029-8k",
+      "img-20261207-132707-00-030-8k",
+      "img-20261207-131034-00-027-8k"
+    ]
+  },
+  "scenes": {
+    "img-20261207-131218-00-028-8k": {
+      "title": "Main Gallery",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261207-131218-00-028-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261207-132513-00-029-8k",
+          "label": "front office",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 17.5,
+            "pitch": -2.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261207-132513-00-029-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261207-131034-00-027-8k",
+          "label": "Map room",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 167.9,
+            "pitch": -1.3
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261207-131034-00-027-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261207-132513-00-029-8k": {
+      "title": "front office",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261207-132513-00-029-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261207-132707-00-030-8k",
+          "label": "Street front",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 151.1,
+            "pitch": -7.1
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261207-132707-00-030-8k"
+            }
+          ]
+        },
+        {
+          "id": "to-img-20261207-131218-00-028-8k",
+          "label": "Main Gallery",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -57,
+            "pitch": -11.7
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261207-131218-00-028-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261207-132707-00-030-8k": {
+      "title": "Street front",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261207-132707-00-030-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261207-132513-00-029-8k",
+          "label": "front office",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": 179,
+            "pitch": 13.6
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261207-132513-00-029-8k"
+            }
+          ]
+        }
+      ]
+    },
+    "img-20261207-131034-00-027-8k": {
+      "title": "Map room",
+      "description": "",
+      "media": [
+        {
+          "id": "main",
+          "type": "panorama",
+          "descriptor": "descriptors/img-20261207-131034-00-027-8k.json"
+        }
+      ],
+      "objects": [
+        {
+          "id": "to-img-20261207-131218-00-028-8k",
+          "label": "Main Gallery",
+          "type": "portal",
+          "variant": "door",
+          "location": {
+            "yaw": -124.7,
+            "pitch": -0.9
+          },
+          "actions": [
+            {
+              "type": "goto",
+              "scene": "img-20261207-131218-00-028-8k"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "descriptors": {
+    "img-20261207-131218-00-028-8k": {
+      "id": "img-20261207-131218-00-028-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://Stevodee.github.io/Pictureality/panos/IMG_20261207_131218_00_028-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 186.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "created-in-admin2"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261207-132513-00-029-8k": {
+      "id": "img-20261207-132513-00-029-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://Stevodee.github.io/Pictureality/panos/IMG_20261207_132513_00_029-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 47.8,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "created-in-admin2"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261207-132707-00-030-8k": {
+      "id": "img-20261207-132707-00-030-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://Stevodee.github.io/Pictureality/panos/IMG_20261207_132707_00_030-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 181.2,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "created-in-admin2"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    },
+    "img-20261207-131034-00-027-8k": {
+      "id": "img-20261207-131034-00-027-8k",
+      "type": "panorama",
+      "coverage": "full",
+      "representations": [
+        {
+          "kind": "equirectangular-jpg",
+          "url": "https://Stevodee.github.io/Pictureality/panos/IMG_20261207_131034_00_027-8k.jpg"
+        }
+      ],
+      "orientation": {
+        "bearingOfCenter": 303.1,
+        "reference": "true",
+        "source": "manual-landmark",
+        "confidence": "measured"
+      },
+      "derived": [
+        "created-in-admin2"
+      ],
+      "headingReference": "true-north",
+      "panoData": {
+        "poseHeading": 0
+      }
+    }
+  }
+}
