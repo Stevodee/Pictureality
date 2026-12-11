@@ -24,6 +24,22 @@
           "scene": "img-20261207-132513-00-029-8k"
         }
       ]
+    },
+    {
+      "id": "to-img-20261207-131034-00-027-8k",
+      "label": "Map room",
+      "type": "portal",
+      "variant": "door",
+      "location": {
+        "yaw": 167.9,
+        "pitch": -1.3
+      },
+      "actions": [
+        {
+          "type": "goto",
+          "scene": "img-20261207-131034-00-027-8k"
+        }
+      ]
     }
   ]
 }
