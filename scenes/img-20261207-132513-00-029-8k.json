@@ -10,22 +10,6 @@
   ],
   "objects": [
     {
-      "id": "to-img-20261207-132707-00-030-8k",
-      "label": "Street front",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 151.1,
-        "pitch": -7.1
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "img-20261207-132707-00-030-8k"
-        }
-      ]
-    },
-    {
       "id": "to-img-20261207-131218-00-028-8k",
       "label": "Main Gallery",
       "type": "portal",
