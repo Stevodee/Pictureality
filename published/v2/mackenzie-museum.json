@@ -2,7 +2,7 @@
   "format": "pictureality-snapshot/1",
   "id": "mackenzie-museum",
   "title": "Mackenzie Museum",
-  "generatedAt": "2026-12-09T13:43:00.014Z",
+  "generatedAt": "2026-12-22T21:38:03.849Z",
   "tour": {
     "id": "mackenzie-museum",
     "title": "Mackenzie Museum",
@@ -38,22 +38,6 @@
         }
       ],
       "objects": [
-        {
-          "id": "to-img-20261016-131723-00-018-pureshot-8k",
-          "label": "IMG 20261016 131723 00 018 PureShot 8k",
-          "type": "portal",
-          "variant": "door",
-          "location": {
-            "yaw": 197.1,
-            "pitch": -9.5
-          },
-          "actions": [
-            {
-              "type": "goto",
-              "scene": "img-20261016-131723-00-018-pureshot-8k"
-            }
-          ]
-        },
         {
           "id": "to-img-20261016-122341-00-011-pureshot-8k",
           "label": "Main hall",
@@ -1032,7 +1016,7 @@
         }
       ],
       "orientation": {
-        "bearingOfCenter": 359.3,
+        "bearingOfCenter": 358.8,
         "reference": "true",
         "source": "manual-landmark",
         "confidence": "measured"
@@ -1056,7 +1040,7 @@
         }
       ],
       "orientation": {
-        "bearingOfCenter": 359.1,
+        "bearingOfCenter": 358.2,
         "reference": "true",
         "source": "manual-landmark",
         "confidence": "measured"
@@ -1080,7 +1064,7 @@
         }
       ],
       "orientation": {
-        "bearingOfCenter": 99.5,
+        "bearingOfCenter": 98.4,
         "reference": "true",
         "source": "manual-landmark",
         "confidence": "measured"
