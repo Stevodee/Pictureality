@@ -10,22 +10,6 @@
   ],
   "objects": [
     {
-      "id": "to-img-20261016-131723-00-018-pureshot-8k",
-      "label": "IMG 20261016 131723 00 018 PureShot 8k",
-      "type": "portal",
-      "variant": "door",
-      "location": {
-        "yaw": 197.1,
-        "pitch": -9.5
-      },
-      "actions": [
-        {
-          "type": "goto",
-          "scene": "img-20261016-131723-00-018-pureshot-8k"
-        }
-      ]
-    },
-    {
       "id": "to-img-20261016-122341-00-011-pureshot-8k",
       "label": "Main hall",
       "type": "portal",
